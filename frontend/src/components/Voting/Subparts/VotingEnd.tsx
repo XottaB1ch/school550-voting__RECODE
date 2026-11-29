@@ -1,16 +1,16 @@
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { CheckCircle, XCircle } from "lucide-react";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { CheckCircle, XCircle } from "lucide-react"
 
 type PROPS = {
-    onReturn: () => void;
-    status: "vote_success" | "vote_error";
-    message?: string;
-    title?: string;
-};
+    onReturn: () => void
+    status: "vote_success" | "vote_error"
+    message?: string
+    title?: string
+}
 
 export function VotingEnd({ onReturn, status, message, title }: PROPS) {
-    const isSuccess = status === "vote_success";
+    const isSuccess = status === "vote_success"
 
     return (
         <Card className="w-[90vw] max-w-200 bg-white rounded-3xl shadow-2xl">
@@ -32,5 +32,5 @@ export function VotingEnd({ onReturn, status, message, title }: PROPS) {
                 </Button>
             </CardContent>
         </Card>
-    );
+    )
 }
