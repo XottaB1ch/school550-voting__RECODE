@@ -1,23 +1,23 @@
-import { useState, useEffect } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Button } from "@/components/ui/button"
 
 import { setCookie, getCookieByName } from "@/utils/cookies_pack"
 
 type PROPS = {
-    onAgree: () => void;
-};
+    onAgree: () => void
+}
 
 export function VotingAgreement({ onAgree }: PROPS) {
-    const [checkboxStatus, setCheckboxStatus] = useState(false);
+    const [checkboxStatus, setCheckboxStatus] = useState(false)
 
     const onAccepted = () => {
-        const date = new Date();
-        date.setTime(date.getTime() + 30 * 24 * 60 * 60 * 1000);
+        const date = new Date()
+        date.setTime(date.getTime() + 30 * 24 * 60 * 60 * 1000)
         setCookie("voting_agreement_accepted", "true", {lifeTime : date.toUTCString(), sameSite : "Lax"})
-        onAgree();
-    };
-    useEffect(() => {if (getCookieByName("voting_agreement_accepted") !== undefined) {onAgree();}}, []);
+        onAgree()
+    }
+    useEffect(() => {if (getCookieByName("voting_agreement_accepted") !== undefined) {onAgree()}}, [])
     
     return (
         // Оверлей с затемнением экрана
@@ -45,5 +45,5 @@ export function VotingAgreement({ onAgree }: PROPS) {
 
             </div>
         </div>
-    );
+    )
 }

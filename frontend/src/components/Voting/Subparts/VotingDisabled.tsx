@@ -1,8 +1,8 @@
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 
 type PROPS = {
-    onActivated: () => void;
-};
+    onActivated: () => void
+}
 
 export function VotingDisabled({ onActivated }: PROPS){
     return(

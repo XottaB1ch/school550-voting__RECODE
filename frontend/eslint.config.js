@@ -22,24 +22,23 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
-    rules: {
+        rules: {
       'react-refresh/only-export-components': ['off'],
-      
-      '@stylistic/semi': ['error', 'always'],
+
+      '@stylistic/semi': ['error', 'never'],
       '@stylistic/member-delimiter-style': [
         'error',
         {
           multiline: {
-            delimiter: 'semi',
-            requireLast: true,
+            delimiter: 'none',
+            requireLast: false,
           },
           singleline: {
-            delimiter: 'semi',
+            delimiter: 'comma',
             requireLast: false,
           },
         },
       ],
-  
       '@stylistic/no-extra-semi': 'error',
     },
   },
