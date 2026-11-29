@@ -42,7 +42,6 @@ export function VotingAgreement({ onAgree }: PROPS) {
                     ${checkboxStatus 
                     ? "bg-linear-to-r from-blue-600 to-blue-500 text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5" 
                     : "bg-linear-to-r from-gray-500 to-gray-600 text-slate-900 cursor-not-allowed shadow-none"}`}>Далее</Button>
-
             </div>
         </div>
     )

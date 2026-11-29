@@ -7,7 +7,7 @@ import { get_right_plural_word_form } from "@/utils/wordle"
 import type { TEAM } from "@/types/team"
 import { type STUDENT, STUDENT_EMPTY } from '@/types/student'
 
-const students: STUDENT[] = [//MUSST TO GET FROM SERVER. REDRAW PAGEF WHEN CHANGE.
+const students: STUDENT[] = [
     { id: 1, class: "11А", secondary_name: "Иванов", primary_name: "Иван", has_password: true},
     { id: 2, class: "10Б", secondary_name: "Петрова", primary_name: "Анна", has_password: false},
     { id: 3, class: "11В", secondary_name: "Сидоров", primary_name: "Алексей", has_password: false},
@@ -32,7 +32,7 @@ type Props = {
 }
 
 export function VotingForm({ onSuccess, onError }: Props){
-    const [requiredCommandAmmount, setRequiredCommandAmmount] = useState(3)//MUSST TO GET FROM SERVER. REDRAW PAGEF WHEN CHANGE.
+    const [requiredCommandAmmount, setRequiredCommandAmmount] = useState(3)
     const [selectedStudent, setSelectedStudent] = useState<STUDENT>(STUDENT_EMPTY)
     const isStudentSelected = selectedStudent.id !== STUDENT_EMPTY.id
     const [selectedTeamIds, setSelectedTeamIds] = useState<Set<number>>(new Set())
@@ -48,9 +48,7 @@ export function VotingForm({ onSuccess, onError }: Props){
             if(newSet.has(teamId)){
                 newSet.delete(teamId)
             } else {
-                if (newSet.size >= requiredCommandAmmount) {
-                    return prevSet
-                }
+                if (newSet.size >= requiredCommandAmmount){return prevSet}
                 newSet.add(teamId)
             }
             return newSet
@@ -63,11 +61,12 @@ export function VotingForm({ onSuccess, onError }: Props){
                 <CardTitle>Пример страницы для голосования</CardTitle>
             </CardHeader>
             <CardContent>
-                <h6>Выберите {requiredCommandAmmount} {get_right_plural_word_form(requiredCommandAmmount, "Команда", "Команды", "Команд")}</h6>
+                <h6>Выберите {requiredCommandAmmount} {get_right_plural_word_form(requiredCommandAmmount, "команда", "команды", "команд")}</h6>
                 <h6>Выбрано команд: {selectedTeamIds.size}/{requiredCommandAmmount}</h6>
-                <Input placeholder = "Начните вводить ФИО ученика..." value = {searchQuery} 
+                <Input placeholder = "Начните вводить ФИО ученика..." value = {searchQuery}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
                 onClick={() => setSearchQuery("")}/>
+
                 {
                 <div>
                     {sortedTeams.map(team => {
@@ -83,7 +82,6 @@ export function VotingForm({ onSuccess, onError }: Props){
                     })}
                 </div>
                 }
-            
 
                 <Button onClick={onSuccess}
                 disabled={

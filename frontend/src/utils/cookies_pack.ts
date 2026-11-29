@@ -34,9 +34,7 @@ export function getCookieByValue(value: string): string[] {
     for (const cookie of cookies) {
         if (!cookie) continue
         const [cookieName, cookieValue] = cookie.split("=")
-        if (cookieValue === targetValue) {
-            foundNames.push(decodeURIComponent(cookieName))
-        }
+        if (cookieValue === targetValue){foundNames.push(decodeURIComponent(cookieName))}
     }
 
     return foundNames
@@ -72,9 +70,7 @@ export function setCookie(name: string, value:string, params: COOKIE_PARAMS = {}
     if (params.httpOnly){_cookie += "httponly; "}
     if (params.partitioned){_cookie += "partitioned"}
 
-    if (typeof document !== "undefined") {
-        document.cookie = _cookie
-    }
+    if (typeof document !== "undefined"){document.cookie = _cookie}
 }
 
 export function deleteCookie(name: string, path?: string, domain?: string){
