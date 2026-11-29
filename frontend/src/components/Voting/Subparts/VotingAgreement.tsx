@@ -1,23 +1,23 @@
-import { useState, useEffect } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Button } from "@/components/ui/button"
 
 import { setCookie, getCookieByName } from "@/utils/cookies_pack"
 
-type Props = {
-    onAgree: () => void;
-};
+type PROPS = {
+    onAgree: () => void
+}
 
-export default function VotingAgreement({ onAgree }: Props) {
-    const [checkboxStatus, setCheckboxStatus] = useState(false);
+export function VotingAgreement({ onAgree }: PROPS) {
+    const [checkboxStatus, setCheckboxStatus] = useState(false)
 
     const onAccepted = () => {
-        const date = new Date();
-        date.setTime(date.getTime() + 30 * 24 * 60 * 60 * 1000);
+        const date = new Date()
+        date.setTime(date.getTime() + 30 * 24 * 60 * 60 * 1000)
         setCookie("voting_agreement_accepted", "true", {lifeTime : date.toUTCString(), sameSite : "Lax"})
-        onAgree();
-    };
-    useEffect(() => {if (getCookieByName("voting_agreement_accepted") !== undefined) {onAgree();}}, [onAgree]);
+        onAgree()
+    }
+    useEffect(() => {if (getCookieByName("voting_agreement_accepted") !== undefined) {onAgree()}}, [])
     
     return (
         // Оверлей с затемнением экрана
@@ -42,8 +42,7 @@ export default function VotingAgreement({ onAgree }: Props) {
                     ${checkboxStatus 
                     ? "bg-linear-to-r from-blue-600 to-blue-500 text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5" 
                     : "bg-linear-to-r from-gray-500 to-gray-600 text-slate-900 cursor-not-allowed shadow-none"}`}>Далее</Button>
-
             </div>
         </div>
-    );
+    )
 }

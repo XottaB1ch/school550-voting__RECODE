@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState } from "react"
 
-import VotingAgreement from "./Subpart/VotingAgreement";
-import VotingForm from "./Subpart/VotingForm";
-import VotingEnd from "./Subpart/VotingEnd";
-import VotingDisabled from "./Subpart/VotingDisabled";
+import { VotingAgreement } from "./Subparts/VotingAgreement"
+import { VotingForm } from "./Subparts/VotingForm"
+import { VotingEnd } from "./Subparts/VotingEnd"
+import { VotingDisabled } from "./Subparts/VotingDisabled"
 
-type POSSIBLE_STATES = "agreement" | "voting" | "vote_success" | "vote_error" | "disabled";
+type POSSIBLE_STATES = "agreement" | "voting" | "vote_success" | "vote_error" | "disabled"
 
 export default function VotingMain(){
     const [currentState, setCurrentState] = useState<POSSIBLE_STATES>("agreement")
