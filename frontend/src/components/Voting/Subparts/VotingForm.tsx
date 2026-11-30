@@ -3,7 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { get_right_plural_word_form } from "@/utils/wordle"
+import { getRightPluralWordForm } from "@/utils/wordle"
 import type { TEAM } from "@/types/team"
 import { type STUDENT, STUDENT_EMPTY } from '@/types/student'
 
@@ -32,27 +32,30 @@ type Props = {
 }
 
 export function VotingForm({ onSuccess, onError }: Props){
-    const [requiredCommandAmmount, setRequiredCommandAmmount] = useState(3)
     const [selectedStudent, setSelectedStudent] = useState<STUDENT>(STUDENT_EMPTY)
+    const [selectedTeams, setSelectedTeams] = useState<Set<TEAM>>(new Set())
+
+    const [requiredCommandAmmount, setRequiredCommandAmmount] = useState(3)
     const isStudentSelected = selectedStudent.id !== STUDENT_EMPTY.id
-    const [selectedTeamIds, setSelectedTeamIds] = useState<Set<number>>(new Set())
     const [enteredPassword, setEnteredPassword] = useState("")
 
+    const [isStudentsListOpened, setIsStudentsListOpened] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
     const filteredStudents = students.filter(
         student => `${student.primary_name.toLowerCase()} ${student.secondary_name.toLowerCase()}`.includes(searchQuery.toLowerCase())
     )
-    const onTeamClicked = useCallback((teamId: number) => {
-        setSelectedTeamIds((prevSet) => {
+    const onTeamClicked = useCallback((team: TEAM) => {
+        setSelectedTeams((prevSet) => {
             const newSet = new Set(prevSet)
-            if(newSet.has(teamId)){
-                newSet.delete(teamId)
+            if(newSet.has(team)){
+                newSet.delete(team)
             } else {
                 if (newSet.size >= requiredCommandAmmount){return prevSet}
-                newSet.add(teamId)
+                newSet.add(team)
             }
             return newSet
         })
+        
     }, [])
 
     return(
@@ -61,20 +64,40 @@ export function VotingForm({ onSuccess, onError }: Props){
                 <CardTitle>Пример страницы для голосования</CardTitle>
             </CardHeader>
             <CardContent>
-                <h6>Выберите {requiredCommandAmmount} {get_right_plural_word_form(requiredCommandAmmount, "команда", "команды", "команд")}</h6>
-                <h6>Выбрано команд: {selectedTeamIds.size}/{requiredCommandAmmount}</h6>
-                <Input placeholder = "Начните вводить ФИО ученика..." value = {searchQuery}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-                onClick={() => setSearchQuery("")}/>
-
+                <h6>Выберите {requiredCommandAmmount} {getRightPluralWordForm(requiredCommandAmmount, "команда", "команды", "команд")}</h6>
+                <h6>Выбрано команд: {selectedTeams.size}/{requiredCommandAmmount}</h6>
+                
+                <div className="relative">
+                    <Input placeholder = "Начните вводить ФИО ученика..." value = {searchQuery}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
+                    onClick={() => setIsStudentsListOpened(true)}/>
+                    
+                    {isStudentsListOpened && filteredStudents.length > 0 && (
+                        <div className="absolute top-full left-0 right-0 mt-2 max-h-70 overflow-y-auto border-2 border-blue-500 rounded-2xl bg-white shadow-lg z-1000">
+                            {filteredStudents.map(student => {
+                                //КОСТЫЛЬ!!!!!!!
+                                return(
+                                    <div key={student.id} className="p-3 bg-slate-50 rounded-lg flex justify-between items-center">
+                                    <label className="flex-1">
+                                        <span className="font-medium flex-1">{student.primary_name}</span>
+                                        <span className="text-sm text-slate-500">{student.secondary_name}</span>
+                                    </label>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    )}
+                
+                </div>
+                
                 {
                 <div>
                     {sortedTeams.map(team => {
                         return(
-                            <div key={team.id} className="p-3 bg-slate-50 rounded-lg flex justify-between items-center" onClick={() => onTeamClicked(team.id)}>
-                                <Checkbox id={`team-checkbox-${team.id}`} checked={selectedTeamIds.has(team.id)}/>
+                            <div key={team.id} className="p-3 bg-slate-50 rounded-lg flex justify-between items-center" onClick={() => onTeamClicked(team)}>
+                                <Checkbox id={`team-checkbox-${team.id}`} checked={selectedTeams.has(team)}/>
                                 <label htmlFor={`team-checkbox-${team.id}`} className="flex-1">
-                                    <span className="font-medium flex-1">{`${team.name}`}</span>
+                                    <span className="font-medium flex-1">{team.name}</span>
                                     <span className="text-sm text-slate-500">{team.class}</span>
                                 </label>
                             </div>
@@ -85,7 +108,7 @@ export function VotingForm({ onSuccess, onError }: Props){
 
                 <Button onClick={onSuccess}
                 disabled={
-                    selectedTeamIds.size !== requiredCommandAmmount ||
+                    selectedTeams.size !== requiredCommandAmmount ||
                     !isStudentSelected ||
                     (selectedStudent?.has_password && !enteredPassword)
                 }>Проголосовать (Успех)</Button>
