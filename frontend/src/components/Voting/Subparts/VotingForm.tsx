@@ -8,19 +8,31 @@ import type { TEAM } from "@/types/team"
 import { type STUDENT, STUDENT_EMPTY } from '@/types/student'
 
 const students: STUDENT[] = [
-    { id: 1, class: "11А", secondary_name: "Иванов", primary_name: "Иван", has_password: true},
-    { id: 2, class: "10Б", secondary_name: "Петрова", primary_name: "Анна", has_password: false},
-    { id: 3, class: "11В", secondary_name: "Сидоров", primary_name: "Алексей", has_password: false},
-    { id: 4, class: "9А", secondary_name: "Козлова", primary_name: "Мария", has_password: true},
-    { id: 5, class: "10А", secondary_name: "Новиков", primary_name: "Дмитрий", has_password: false},
+  { id: 1, class: "11А", secondary_name: "Иванов", primary_name: "Иван", has_password: true },
+  { id: 2, class: "10Б", secondary_name: "Петрова", primary_name: "Анна", has_password: false },
+  { id: 3, class: "11В", secondary_name: "Сидоров", primary_name: "Алексей", has_password: false },
+  { id: 4, class: "9А", secondary_name: "Козлова", primary_name: "Мария", has_password: true },
+  { id: 5, class: "10А", secondary_name: "Новиков", primary_name: "Дмитрий", has_password: false },
+  { id: 6, class: "9Б", secondary_name: "Смирнова", primary_name: "Екатерина", has_password: true },
+  { id: 7, class: "11А", secondary_name: "Морозов", primary_name: "Артём", has_password: false },
+  { id: 8, class: "10В", secondary_name: "Волкова", primary_name: "Ольга", has_password: true },
+  { id: 9, class: "8А", secondary_name: "Лебедев", primary_name: "Максим", has_password: false },
+  { id: 10, class: "9В", secondary_name: "Соколова", primary_name: "Дарья", has_password: true },
+  { id: 11, class: "11Б", secondary_name: "Попов", primary_name: "Никита", has_password: false },
 ]
 const teams: TEAM[] = [
-    {id: 1, name: "Группа 3", class: "67Ц"},
-    {id: 2, name: "Группа 1", class: "12А"},
-    {id: 3, name: "Группа 3", class: "68Ц"},
-    {id: 4, name: "Группа 3", class: "67X"},
-    {id: 5, name: "Группа 4", class: "228Г"},
-    {id: 6, name: "Группа 2", class: "15Б"},
+  { id: 1, name: "Группа 3", class: "67Ц" },
+  { id: 2, name: "Группа 1", class: "12А" },
+  { id: 3, name: "Группа 3", class: "68Ц" },
+  { id: 4, name: "Группа 3", class: "67X" },
+  { id: 5, name: "Группа 4", class: "228Г" },
+  { id: 6, name: "Группа 2", class: "15Б" },
+  { id: 7, name: "Группа 1", class: "14А" },
+  { id: 8, name: "Группа 2", class: "19Б" },
+  { id: 9, name: "Группа 4", class: "230Г" },
+  { id: 10, name: "Группа 3", class: "71Ц" },
+  { id: 11, name: "Группа 1", class: "18А" },
+  { id: 12, name: "Группа 2", class: "24Б" },
 ]
 const sortedTeams: TEAM[] = teams.toSorted((a, b) => {
     return a.class.localeCompare(b.class, "ru", {numeric: true})}
@@ -77,9 +89,14 @@ export function VotingForm({ onSuccess, onError }: Props){
                             {filteredStudents.map(student => {
                                 //КОСТЫЛЬ!!!!!!!
                                 return(
-                                    <div key={student.id} className="p-3 bg-slate-50 rounded-lg flex justify-between items-center">
+                                    <div key={student.id} className="p-3 bg-slate-50 rounded-lg flex justify-between items-center"
+                                    onClick={() => {
+                                        setSelectedStudent(student)
+                                        setSearchQuery(`${student.primary_name} ${student.secondary_name}`)
+                                        setIsStudentsListOpened(false)
+                                    }}>
                                     <label className="flex-1">
-                                        <span className="font-medium flex-1">{student.primary_name}</span>
+                                      <span className="font-medium flex-1">{student.primary_name}</span>
                                         <span className="text-sm text-slate-500">{student.secondary_name}</span>
                                     </label>
                                     </div>
