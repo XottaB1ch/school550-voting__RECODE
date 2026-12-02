@@ -67,8 +67,7 @@ export function VotingForm({ onSuccess, onError }: Props){
             }
             return newSet
         })
-        
-    }, [])
+    }, [requiredCommandAmmount])
 
     return(
         <Card className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl">
@@ -78,12 +77,12 @@ export function VotingForm({ onSuccess, onError }: Props){
             <CardContent>
                 <h6>Выберите {requiredCommandAmmount} {getRightPluralWordForm(requiredCommandAmmount, "команда", "команды", "команд")}</h6>
                 <h6>Выбрано команд: {selectedTeams.size}/{requiredCommandAmmount}</h6>
-                
+
                 <div className="relative">
                     <Input placeholder = "Начните вводить ФИО ученика..." value = {searchQuery}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
                     onClick={() => setIsStudentsListOpened(true)}/>
-                    
+
                     {isStudentsListOpened && filteredStudents.length > 0 && (
                         <div className="absolute top-full left-0 right-0 mt-2 max-h-70 overflow-y-auto border-2 border-blue-500 rounded-2xl bg-white shadow-lg z-1000">
                             {filteredStudents.map(student => {
@@ -104,25 +103,22 @@ export function VotingForm({ onSuccess, onError }: Props){
                             })}
                         </div>
                     )}
-                
                 </div>
                 
-                {
-                <div>
+                {<div>
                     {sortedTeams.map(team => {
                         return(
                             <div key={team.id} className="p-3 bg-slate-50 rounded-lg flex justify-between items-center" onClick={() => onTeamClicked(team)}>
-                                <Checkbox id={`team-checkbox-${team.id}`} checked={selectedTeams.has(team)}/>
-                                <label htmlFor={`team-checkbox-${team.id}`} className="flex-1">
+                                <Checkbox checked={selectedTeams.has(team)}/>
+                                <label  className="flex-1">
                                     <span className="font-medium flex-1">{team.name}</span>
                                     <span className="text-sm text-slate-500">{team.class}</span>
                                 </label>
                             </div>
                         )
                     })}
-                </div>
-                }
-
+                </div>}
+                
                 <Button onClick={onSuccess}
                 disabled={
                     selectedTeams.size !== requiredCommandAmmount ||

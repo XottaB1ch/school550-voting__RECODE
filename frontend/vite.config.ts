@@ -26,5 +26,6 @@ export default defineConfig({
     fs: {
       strict: false,
     },
+    allowedHosts: true //УДАЛИТЬ ПРИ ДЕПЛОЕ!!!
   },
 });
