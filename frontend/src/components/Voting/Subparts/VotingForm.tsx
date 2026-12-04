@@ -72,12 +72,11 @@ export function VotingForm({ onSuccess, onError }: Props){
     const onClickOutOfStudentsList = (event: MouseEvent) => {
         if (!studentListDivContainerRef.current?.contains(event.target as Node)){setIsStudentsListOpened(false)}
     }
-
     useEffect(() => {
-	document.addEventListener('click', onClickOutOfStudentsList)
-	return () => document.removeEventListener('click', onClickOutOfStudentsList)
+	    document.addEventListener('click', onClickOutOfStudentsList)
+	    return () => document.removeEventListener('click', onClickOutOfStudentsList)
     }, [])
-    
+
     return(
         <Card className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl">
             <CardHeader>
@@ -112,7 +111,7 @@ export function VotingForm({ onSuccess, onError }: Props){
                         </div>
                     )}
                 </div>
-                
+
                 {<div>
                     {sortedTeams.map(team => {
                         return(
@@ -126,7 +125,7 @@ export function VotingForm({ onSuccess, onError }: Props){
                         )
                     })}
                 </div>}
-                
+
                 <Button onClick={onSuccess}
                 disabled={
                     selectedTeams.size !== requiredCommandAmmount ||
