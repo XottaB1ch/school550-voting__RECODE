@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react"
+import { useState, useCallback, useRef, useEffect } from "react"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -49,6 +49,7 @@ export function VotingForm({ onSuccess, onError }: Props){
 
     const [requiredCommandAmmount, setRequiredCommandAmmount] = useState(3)
     const isStudentSelected = selectedStudent.id !== STUDENT_EMPTY.id
+    const studentListDivContainerRef = useRef<HTMLDivElement>(null)
     const [enteredPassword, setEnteredPassword] = useState("")
 
     const [isStudentsListOpened, setIsStudentsListOpened] = useState(false)
@@ -68,7 +69,15 @@ export function VotingForm({ onSuccess, onError }: Props){
             return newSet
         })
     }, [requiredCommandAmmount])
+    const onClickOutOfStudentsList = (event: MouseEvent) => {
+        if (!studentListDivContainerRef.current?.contains(event.target as Node)){setIsStudentsListOpened(false)}
+    }
 
+    useEffect(() => {
+	document.addEventListener('click', onClickOutOfStudentsList)
+	return () => document.removeEventListener('click', onClickOutOfStudentsList)
+    }, [])
+    
     return(
         <Card className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl">
             <CardHeader>
@@ -78,7 +87,7 @@ export function VotingForm({ onSuccess, onError }: Props){
                 <h6>Выберите {requiredCommandAmmount} {getRightPluralWordForm(requiredCommandAmmount, "команда", "команды", "команд")}</h6>
                 <h6>Выбрано команд: {selectedTeams.size}/{requiredCommandAmmount}</h6>
 
-                <div className="relative">
+                <div ref={studentListDivContainerRef} className="relative">
                     <Input placeholder = "Начните вводить ФИО ученика..." value = {searchQuery}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
                     onClick={() => setIsStudentsListOpened(true)}/>
@@ -86,7 +95,6 @@ export function VotingForm({ onSuccess, onError }: Props){
                     {isStudentsListOpened && filteredStudents.length > 0 && (
                         <div className="absolute top-full left-0 right-0 mt-2 max-h-70 overflow-y-auto border-2 border-blue-500 rounded-2xl bg-white shadow-lg z-1000">
                             {filteredStudents.map(student => {
-                                //КОСТЫЛЬ!!!!!!!
                                 return(
                                     <div key={student.id} className="p-3 bg-slate-50 rounded-lg flex justify-between items-center"
                                     onClick={() => {
