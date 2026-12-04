@@ -52,7 +52,7 @@ export function VotingForm({ onSuccess, onError }: Props){
     const studentListDivContainerRef = useRef<HTMLDivElement>(null)
     const [enteredPassword, setEnteredPassword] = useState("")
 
-    const [isStudentsListOpened, setIsStudentsListOpened] = useState(false)
+    const [isStudentsContainerOpened, setisStudentsContainerOpened] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
     const filteredStudents = students.filter(
         student => `${student.primary_name.toLowerCase()} ${student.secondary_name.toLowerCase()}`.includes(searchQuery.toLowerCase())
@@ -70,7 +70,7 @@ export function VotingForm({ onSuccess, onError }: Props){
         })
     }, [requiredCommandAmmount])
     const onClickOutOfStudentsList = (event: MouseEvent) => {
-        if (!studentListDivContainerRef.current?.contains(event.target as Node)){setIsStudentsListOpened(false)}
+        if (!studentListDivContainerRef.current?.contains(event.target as Node)){setisStudentsContainerOpened(false)}
     }
     useEffect(() => {
 	    document.addEventListener('click', onClickOutOfStudentsList)
@@ -89,25 +89,28 @@ export function VotingForm({ onSuccess, onError }: Props){
                 <div ref={studentListDivContainerRef} className="relative">
                     <Input placeholder = "Начните вводить ФИО ученика..." value = {searchQuery}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-                    onClick={() => setIsStudentsListOpened(true)}/>
+                    onClick={() => setisStudentsContainerOpened(true)}/>
 
-                    {isStudentsListOpened && filteredStudents.length > 0 && (
+                    {isStudentsContainerOpened && (
                         <div className="absolute top-full left-0 right-0 mt-2 max-h-70 overflow-y-auto border-2 border-blue-500 rounded-2xl bg-white shadow-lg z-1000">
-                            {filteredStudents.map(student => {
-                                return(
+                            {filteredStudents.length > 0 ? (
+                                filteredStudents.map(student => (
                                     <div key={student.id} className="p-3 bg-slate-50 rounded-lg flex justify-between items-center"
                                     onClick={() => {
                                         setSelectedStudent(student)
                                         setSearchQuery(`${student.primary_name} ${student.secondary_name}`)
-                                        setIsStudentsListOpened(false)
+                                        setisStudentsContainerOpened(false)
                                     }}>
-                                    <label className="flex-1">
-                                      <span className="font-medium flex-1">{student.primary_name}</span>
-                                        <span className="text-sm text-slate-500">{student.secondary_name}</span>
-                                    </label>
+                                        <label className="flex-1">
+                                            <span className="font-medium flex-1">{student.primary_name}</span>
+                                            <span className="text-sm text-slate-500">{student.secondary_name}</span>
+                                        </label>
                                     </div>
-                                )
-                            })}
+                                ))
+                            ) : (<div className="p-3 bg-slate-50 rounded-lg flex justify-between items-center">
+                                    <span className="font-medium flex-1 text-center">Список учеников пока пуст</span>
+                                </div>)
+                            }
                         </div>
                     )}
                 </div>
