@@ -70,12 +70,15 @@ export function VotingForm({ onSuccess, onError }: Props){
         })
     }, [requiredCommandAmmount])
     const onClickOutOfStudentsList = (event: MouseEvent) => {
-        if (!studentListDivContainerRef.current?.contains(event.target as Node)){setisStudentsContainerOpened(false)}
+        if (!studentListDivContainerRef.current?.contains(event.target as Node)){
+            setisStudentsContainerOpened(false)
+            setSearchQuery(`${selectedStudent.primary_name} ${selectedStudent.secondary_name}`)
+        }
     }
     useEffect(() => {
 	    document.addEventListener('click', onClickOutOfStudentsList)
 	    return () => document.removeEventListener('click', onClickOutOfStudentsList)
-    }, [])
+    }, [selectedStudent])
 
     return(
         <Card className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl">
