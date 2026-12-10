@@ -145,8 +145,8 @@ export function VotingForm({ onSuccess, onError }: Props) {
                         onClick={onSuccess}
                         disabled={
                             selectedTeamsIds.length !== requiredCommandAmmount ||
-                            !isStudentSelected //||
-                            //(selectedStudent.has_password && !enteredPassword)
+                            !isStudentSelected ||
+                            (selectedStudent.has_password && !enteredPassword)
                         }
                     >
                         Проголосовать (Успех)
