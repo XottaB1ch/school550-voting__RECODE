@@ -45,7 +45,7 @@ type Props = {
 
 export function VotingForm({ onSuccess, onError }: Props) {
     const [selectedStudent, setSelectedStudent] = useState<STUDENT>(STUDENT_EMPTY)
-    const [selectedTeams, setSelectedTeams] = useState<Set<TEAM>>(new Set())
+    const [selectedTeamsIds, setselectedTeamsIds] = useState<number[]>([])
     const [requiredCommandAmmount, setRequiredCommandAmmount] = useState(3)
     const isStudentSelected = selectedStudent.id !== STUDENT_EMPTY.id
     const studentListDivContainerRef = useRef<HTMLDivElement>(null)
@@ -53,23 +53,23 @@ export function VotingForm({ onSuccess, onError }: Props) {
     const [isStudentsContainerOpened, setIsStudentsContainerOpened] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
 
-    const filteredStudents = students.filter(
-        (student) => `${student.primary_name.toLowerCase()} ${student.secondary_name.toLowerCase()}`.includes(searchQuery.toLowerCase())
-    )
+    const filteredStudents = students.filter((student) => {
+        const query = searchQuery.toLowerCase().trim();
+        const fullName = `${student.primary_name} ${student.secondary_name}`.toLowerCase();
+        const fullNameReversed = `${student.secondary_name} ${student.primary_name}`.toLowerCase();
+        return fullName.includes(query) || fullNameReversed.includes(query)
+    })
 
-    const onTeamClicked = useCallback((team: TEAM) => {
-        setSelectedTeams((prevSet) => {
-            const newSet = new Set(prevSet)
-            if (newSet.has(team)) {newSet.delete(team)} 
+    const onTeamClicked = useCallback((teamId: number) => {
+        setselectedTeamsIds((prev) => {
+            if (prev.includes(teamId)) {return prev.filter((Id) => Id !== teamId)} 
             else {
-                if (newSet.size >= requiredCommandAmmount) {return prevSet}
-                newSet.add(team)
+                if (prev.length >= requiredCommandAmmount) {return prev}
             }
-            return newSet
+            return [...prev, teamId]
         })
     }, [requiredCommandAmmount])
 
-    
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (!studentListDivContainerRef.current?.contains(event.target as Node)) {
@@ -103,6 +103,7 @@ export function VotingForm({ onSuccess, onError }: Props) {
                                         onClick={() => {
                                             setSelectedStudent(student)
                                             setSearchQuery(`${student.primary_name} ${student.secondary_name}`)
+                                            setEnteredPassword("")
                                             setIsStudentsContainerOpened(false)
                                     }}>
                                         <label className="flex-1 flex justify-between items-center cursor-pointer">
@@ -112,22 +113,22 @@ export function VotingForm({ onSuccess, onError }: Props) {
                                     </div>
                                     ))
                                 ) : (
-                                    <div className="p-3 text-slate-500 text-center">Список учеников пока пуст</div>
+                                    <div className="p-3 text-slate-500 text-center">{students.length === 0 ? "Список учеников пока пуст" : "Ученик не найден"}</div>
                                 )}
                             </div>
                         </div>
                     )}
                 </div>    
-                <h6 className="text-sm text-slate-500">Выбрано команд: {selectedTeams.size}/{requiredCommandAmmount}</h6>
+                <h6 className="text-sm text-slate-500">Выбрано команд: {selectedTeamsIds.length}/{requiredCommandAmmount}</h6>
                 <div className="border border-slate-200 rounded-2xl overflow-hidden">
                     <div className="max-h-70 overflow-y-auto custom-scrollbar p-1.5 space-y-1.5">
                         {sortedTeams.map((team) => {
-                            const isChecked = selectedTeams.has(team)
+                            const isChecked = selectedTeamsIds.includes(team.id)
                             return (
                                 <div className={`p-3 rounded-xl flex items-center gap-3 cursor-pointer transition-colors 
                                     ${isChecked ? "bg-blue-50/80" : "bg-slate-50 hover:bg-slate-100"}`}
                                     key={team.id}
-                                    onClick={() => onTeamClicked(team)}
+                                    onClick={() => onTeamClicked(team.id)}
                                 >
                                     <Checkbox checked={isChecked} />
                                     <label className="flex-1 flex justify-between items-center cursor-pointer">
@@ -143,9 +144,9 @@ export function VotingForm({ onSuccess, onError }: Props) {
                     <Button
                         onClick={onSuccess}
                         disabled={
-                            selectedTeams.size !== requiredCommandAmmount ||
-                            !isStudentSelected ||
-                            (selectedStudent?.has_password && !enteredPassword)
+                            selectedTeamsIds.length !== requiredCommandAmmount ||
+                            !isStudentSelected //||
+                            //(selectedStudent.has_password && !enteredPassword)
                         }
                     >
                         Проголосовать (Успех)
