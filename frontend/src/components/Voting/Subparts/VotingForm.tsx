@@ -50,7 +50,7 @@ export function VotingForm({ onSuccess, onError }: Props) {
     const isStudentSelected = selectedStudent.id !== STUDENT_EMPTY.id
     const studentListDivContainerRef = useRef<HTMLDivElement>(null)
     const [enteredPassword, setEnteredPassword] = useState("")
-    const [isStudentsContainerOpened, setisStudentsContainerOpened] = useState(false)
+    const [isStudentsContainerOpened, setIsStudentsContainerOpened] = useState(false)
     const [searchQuery, setSearchQuery] = useState("")
 
     const filteredStudents = students.filter(
@@ -69,17 +69,18 @@ export function VotingForm({ onSuccess, onError }: Props) {
         })
     }, [requiredCommandAmmount])
 
-    const onClickOutOfStudentsList = (event: MouseEvent) => {
-        if (!studentListDivContainerRef.current?.contains(event.target as Node)) {
-            setisStudentsContainerOpened(false)
-            setSearchQuery(isStudentSelected ? `${selectedStudent.primary_name} ${selectedStudent.secondary_name}` : "")
-        }
-    }
-
+    
     useEffect(() => {
-        document.addEventListener("click", onClickOutOfStudentsList)
-        return () => document.removeEventListener("click", onClickOutOfStudentsList)
-    }, [selectedStudent])
+        const handleClickOutside = (event: MouseEvent) => {
+            if (!studentListDivContainerRef.current?.contains(event.target as Node)) {
+                setIsStudentsContainerOpened(false)
+                setSearchQuery(isStudentSelected ? `${selectedStudent.primary_name} ${selectedStudent.secondary_name}` : "")
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside)
+        return () => document.removeEventListener("mousedown", handleClickOutside)
+    }, [isStudentSelected, selectedStudent])
 
     return (
         <Card className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl">
@@ -88,21 +89,21 @@ export function VotingForm({ onSuccess, onError }: Props) {
             </CardHeader>
             <CardContent className="space-y-4">  
                 <div className="relative" ref={studentListDivContainerRef}>
-                    <Input placeholder="Начните вводить ФИО ученика..." value={searchQuery} onClick={() => setisStudentsContainerOpened(true)}
+                    <Input placeholder="Начните вводить ФИО ученика..." value={searchQuery} onClick={() => setIsStudentsContainerOpened(true)}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                             setSearchQuery(e.target.value)
-                            setisStudentsContainerOpened(true)
+                            setIsStudentsContainerOpened(true)
                     }}/>
                     {isStudentsContainerOpened && (
                         <div className="absolute top-full left-0 right-0 mt-2 border border-slate-200 rounded-2xl bg-white shadow-lg z-50 overflow-hidden">
                             <div className="max-h-70 overflow-y-auto custom-scrollbar p-1.5 space-y-1">
                                 {filteredStudents.length > 0 ? (filteredStudents.map((student) => (
-                                    <div className={`p-2.5 rounded-xl flex justify-between items-center cursor-pointer transition-colors 
+                                    <div key={student.id} className={`p-2.5 rounded-xl flex justify-between items-center cursor-pointer transition-colors 
                                         ${student.id === selectedStudent.id ? "bg-blue-100/80 text-blue-900": "hover:bg-slate-100"}`}
                                         onClick={() => {
                                             setSelectedStudent(student)
                                             setSearchQuery(`${student.primary_name} ${student.secondary_name}`)
-                                            setisStudentsContainerOpened(false)
+                                            setIsStudentsContainerOpened(false)
                                     }}>
                                         <label className="flex-1 flex justify-between items-center cursor-pointer">
                                             <span className="font-medium">{student.primary_name} {student.secondary_name}</span>

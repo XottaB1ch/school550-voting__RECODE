@@ -31,65 +31,34 @@
 
 @layer base {
 	* {
-		border-color: var(--color-border);
+		@apply border-border;
 	}
+
+	html {
+		@apply min-h-full bg-linear-135 from-[#6a11cb] to-[#2575fc] bg-fixed;
+	}
+
 	body {
-		background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-		min-height: 100vh;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		padding: 16px;
+		@apply m-0 box-border flex min-h-dvh flex-col items-center justify-center p-4 antialiased wrap-break-word break-normal;
 		font-family: system-ui, -apple-system, sans-serif;
-		-webkit-font-smoothing: antialiased;
-		-moz-osx-font-smoothing: grayscale;
-
-		overflow-wrap: break-word;
-		word-wrap: break-word;
-		word-break: normal;
-	}
-}
-
-@utility no-scrollbar {
-	-ms-overflow-style: none;
-	scrollbar-width: none;
-
-	&::-webkit-scrollbar {
-		display: none;
 	}
 }
 
 @utility custom-scrollbar {
 	&::-webkit-scrollbar {
-		width: 6px;
-	}
-	&::-webkit-scrollbar-track {
-		background: #f1f5f9;
-		border-radius: 10px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background: #cbd5e1;
-		border-radius: 10px;
-	}
-	&::-webkit-scrollbar-thumb:hover {
-		background: #94a3b8;
-	}
-}
-@layer utilities {
-	.custom-scrollbar::-webkit-scrollbar {
 		width: 10px;
 	}
-	.custom-scrollbar::-webkit-scrollbar-track {
+	&::-webkit-scrollbar-track {
 		background: transparent;
 		margin-block: 6px;
 	}
-	.custom-scrollbar::-webkit-scrollbar-thumb {
+	&::-webkit-scrollbar-thumb {
 		background-color: #cbd5e1;
 		border-radius: 9999px;
 		border: 3px solid transparent;
 		background-clip: content-box;
 	}
-	.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+	&::-webkit-scrollbar-thumb:hover {
 		background-color: #94a3b8;
 	}
 }
