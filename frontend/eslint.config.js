@@ -23,7 +23,7 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
-      "@typescript-eslint/no-unused-vars": "off", //Делает не обязательным объявленных, но не используемых переменных.
+      "@typescript-eslint/no-unused-vars": "off", //Делает не обязательным использование объявленных, но не используемых переменных.
       'react-refresh/only-export-components': ['off'],
 
       '@stylistic/semi': ['error', 'never'],
