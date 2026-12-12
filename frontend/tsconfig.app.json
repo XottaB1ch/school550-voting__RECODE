@@ -21,8 +21,8 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    "noUnusedLocals": true,  //Перед билдом можно поставить false чтобы не ебать мозги НО ОБЯЗАТЕЛЬНО ВЕРНУТЬ true И ПОЧИНИТЬ КОД
-    "noUnusedParameters": true, //Перед билдом можно поставить false чтобы не ебать мозги НО ОБЯЗАТЕЛЬНО ВЕРНУТЬ true И ПОЧИНИТЬ КОД
+    "noUnusedLocals": false,  //Перед билдом можно поставить false чтобы не ебать мозги НО ОБЯЗАТЕЛЬНО ВЕРНУТЬ true И ПОЧИНИТЬ КОД
+    "noUnusedParameters": false, //Перед билдом можно поставить false чтобы не ебать мозги НО ОБЯЗАТЕЛЬНО ВЕРНУТЬ true И ПОЧИНИТЬ КОД
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },

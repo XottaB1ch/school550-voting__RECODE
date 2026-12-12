@@ -6,7 +6,7 @@ import { VotingEnd } from "./Subparts/VotingEnd"
 import { VotingDisabled } from "./Subparts/VotingDisabled"
 
 import { getCookieByName } from "@/utils/cookies_pack"
-import { VotingContext } from "@/components/contexts/voitingContext"
+import { VotingContext } from "@/components/contexts/votingContext"
 import type { POSSIBLE_STATES } from "@/types/possible_site_states"
 
 export default function VotingPageMain(){

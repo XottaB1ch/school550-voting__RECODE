@@ -11,7 +11,7 @@ import { setCookie } from "@/utils/cookies_pack"
 import type { TEAM } from "@/types/team"
 import { type STUDENT, STUDENT_EMPTY } from "@/types/student"
 
-import { useVotingContext } from "@/components/contexts/voitingContext"
+import { useVotingContext } from "@/components/contexts/votingContext"
 
 const students: STUDENT[] = [
     { id: 1, class: "11А", secondary_name: "Иванов", primary_name: "Иван" },

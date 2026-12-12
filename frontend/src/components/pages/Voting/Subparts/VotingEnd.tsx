@@ -2,18 +2,16 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { CheckCircle, XCircle } from "lucide-react"
 
-import { getCookieByName } from "@/utils/cookies_pack"
-
-import { useVotingContext } from "@/components/contexts/voitingContext"
+import { useVotingContext } from "@/components/contexts/votingContext"
 
 export function VotingEnd() {
     const {currentState, setCurrentState} = useVotingContext()
     const isSuccess = currentState === "vote_success"
 
     const onButtonClick = () => {
-        if (getCookieByName('is_user_voted') !== undefined) {
+        if (isSuccess) {
             const {protocol, host} = window.location
-            window.location.href = `${protocol}//results.${host}`
+            window.location.href = `${protocol}//results.${host.replace(/^www\./, "")}`
         } else{
             setCurrentState("voting")
         }
@@ -44,7 +42,7 @@ export function VotingEnd() {
                     text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
                     onClick={onButtonClick}
                 >
-                    {getCookieByName('is_user_voted') !== undefined ? ("Посмотреть результаты") : ("Попробовать еще раз")}
+                    {isSuccess !== undefined ? ("Посмотреть результаты") : ("Попробовать еще раз")}
                 </Button>
             </CardContent>
         </Card>

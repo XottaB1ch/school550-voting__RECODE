@@ -3,7 +3,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 
 import { setCookie } from "@/utils/cookies_pack"
-import { useVotingContext } from "@/components/contexts/voitingContext"
+import { useVotingContext } from "@/components/contexts/votingContext"
 
 export function VotingAgreement() {
     const [checkboxStatus, setCheckboxStatus] = useState(false)
