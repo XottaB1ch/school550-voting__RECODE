@@ -1,4 +1,5 @@
 type SAME_SITE = "Strict" | "Lax" | "None"
+
 export interface COOKIE_PARAMS {
     lifeTime?: number | string | Date, //Время жизни в секундах (number ==> Max-Age) или точная дата строкой/объектом Date (string|Date ==> Expires)
     path?:string,
