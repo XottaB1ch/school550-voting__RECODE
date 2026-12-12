@@ -1,12 +1,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 
-type PROPS = {
-    onActivated: () => void
-}
-
-export function VotingDisabled({ onActivated }: PROPS){
+export function VotingDisabled(){
     return(
-        //Логика с onActivated: сервер сообщает о том что "Йоу, мы активны" и вызываеться этот метод
         <Card className="w-full max-w-200 shadow-[0_10px_30px_rgba(0,0,0,0.25)] border-0 rounded-3xl overflow-hidden">
             <CardHeader className="text-center pb-0 pt-8 px-6 md:px-8">
                 <CardTitle className="text-[1.6rem] font-semibold text-slate-800 leading-[1.4]">ГОЛОСОВАНИЕ НЕ ДОСТУПНО</CardTitle>

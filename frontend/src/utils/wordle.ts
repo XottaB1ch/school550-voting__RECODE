@@ -1,4 +1,4 @@
-export function get_right_plural_word_form(
+export function getRightPluralWordForm(
 	count: number,
 	singleForm: string, //Слово в Именительном падеже, Ед. Числе. (Пример: Команда)
 	secondForm: string, //Слово в Родительном падеже, Ед. Числе. (Пример: Команды)
