@@ -25,7 +25,6 @@ export default defineConfig({
     strictPort: true,
     fs: {
       strict: false,
-    },
-    allowedHosts: true //УДАЛИТЬ ПРИ ДЕПЛОЕ!!!
+    }
   }
 })
