@@ -158,7 +158,7 @@ export function VotingForm() {
                     <Button
                         disabled={selectedTeamsIds.length !== requiredCommandAmmount || !isStudentSelected}
                         onClick={() => {
-                                setCookie("is_user_voted", "true", {lifeTime : 30 * 24 * 60 * 60, sameSite : "Lax"});
+                                setCookie("is_user_voted", "true", {lifeTime: 30 * 24 * 60 * 60, sameSite: "Lax", domain: "GLOBAL"})
                                 setCurrentState("vote_success")
                             }
                         }

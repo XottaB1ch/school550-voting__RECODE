@@ -11,7 +11,7 @@ export function VotingAgreement() {
     const onAccepted = () => {
         const date = new Date()
         date.setTime(date.getTime() + 30 * 24 * 60 * 60 * 1000)
-        setCookie("voting_agreement_accepted", "true", {lifeTime : date.toUTCString(), sameSite : "Lax"})
+        setCookie("voting_agreement_accepted", "true", {lifeTime : date.toUTCString(), sameSite : "Lax", domain: "GLOBAL"})
         setCurrentState("voting")
     }
     
