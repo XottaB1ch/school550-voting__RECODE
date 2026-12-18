@@ -52,7 +52,7 @@ export function VotingForm() {
 
     const [searchQuery, setSearchQuery] = useState("")
     const filteredStudents = students.filter((student) => {
-        const query = searchQuery.toLowerCase().trim();
+        const query = searchQuery.toLowerCase().trim()
         const fullName = `${student.primary_name} ${student.secondary_name}`.toLowerCase()
         const fullNameReversed = `${student.secondary_name} ${student.primary_name}`.toLowerCase()
         return fullName.includes(query) || fullNameReversed.includes(query)
