@@ -10,8 +10,7 @@ Copy-Item .env.example .env
 npm run prisma:generate
 ```
 
-Update `DATABASE_URL` in `.env` before connecting to a database. The Prisma
-schema intentionally contains no models yet.
+Update `DATABASE_URL` in `.env` before connecting to a database.
 
 ## Commands
 
@@ -22,6 +21,3 @@ npm start
 npm run lint
 npm run prisma:validate
 ```
-
-The server listens on `http://localhost:3000` by default. Set `PORT` in `.env`
-to change it. No API routes are defined yet.
