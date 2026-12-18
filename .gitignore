@@ -64,3 +64,9 @@ frontend/.tmp/
 
 # Prisma generated client
 backend/src/generated/prisma/
+
+# ==========================================
+# РАЗЛИЧНЫЙ ХЛАМ И ПРИКОЛЫ
+# ==========================================
+TESTS/
+docs/
