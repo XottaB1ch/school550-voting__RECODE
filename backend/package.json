@@ -1,11 +1,15 @@
 {
   "name": "backend",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "postinstall": "prisma skills sync || exit 0"
+    "lint": "eslint .",
+    "postinstall": "prisma generate",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.4",
@@ -16,20 +20,21 @@
     "mariadb": "^3.5.5"
   },
   "devDependencies": {
-    "@hono/cli": "^1.0.0",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.1.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "prisma": "^7.10.1",
     "tsx": "^4.23.0",
-    "typescript": "^7.0.2"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   },
   "overrides": {
-    "tar": ">=8.0.2",
-    "effect": ">=3.22.1"
+    "effect": "^3.22.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "esbuild@0.25.12": true,
-    "@prisma/engines@7.10.1": true,
-    "prisma@7.10.1": true
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
   }
 }

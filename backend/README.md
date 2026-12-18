@@ -1,8 +1,23 @@
-```
+# Backend
+
+TypeScript/Node.js server scaffold using Hono and Prisma with MariaDB.
+
+## Setup
+
+```powershell
 npm install
-npm run dev
+Copy-Item .env.example .env
+npm run prisma:generate
 ```
 
-```
-open http://localhost:3000
+Update `DATABASE_URL` in `.env` before connecting to a database.
+
+## Commands
+
+```powershell
+npm run dev
+npm run build
+npm start
+npm run lint
+npm run prisma:validate
 ```
