@@ -56,7 +56,7 @@ app.post("/vote", async (c) => {
 
     if (teamIds.length === 0) return c.json({ error: "At least one team must be selected" }, 400)
     if ([...new Set(teamIds.map(Number))].length !== teamIds.length) return c.json({ error: "Duplicate team IDs are not allowed" }, 400)
-    if (teamIds.length !== votingConfig.requiredTeamsCount)  return c.json({ error: "Invalid number of teams selected" }, 400)
+    if (teamIds.length !== votingConfig.requiredTeamsCount) return c.json({ error: "Invalid number of teams selected" }, 400)
 
     try {
         const ipAddress = c.req.header("x-forwarded-for") || c.req.header("x-real-ip") || "unknown"
@@ -100,16 +100,14 @@ app.post("/vote", async (c) => {
         return c.json({ message: "Vote processed successfully" }, 200)
 
     } catch (error: unknown) {
+
         if (error instanceof VoteConflictError) {
-            if (error.message === "Student not found") {
-                return c.json({ error: "Student not found" }, 404)
-            }
+            if (error.message === "Student not found") return c.json({ error: "Student not found" }, 404)
             return c.json({ error: "Student has already voted" }, 409)
         }
-        if (error instanceof VoteTeamNotFoundError) {
-            return c.json({ error: "One or more teams not found" }, 404)
-        }
+        if (error instanceof VoteTeamNotFoundError) return c.json({ error: "One or more teams not found" }, 404)
         console.error("Failed to process vote", error)
+
         return c.json({ error: "Failed to process vote" }, 500)
     }
 })

@@ -26,6 +26,8 @@ model Team {
   teamClass  String
   votesCount Int    @default(0)
 
+  is_shown Boolean @default(false)
+
   logs Log[]
 }
 
