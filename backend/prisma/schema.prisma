@@ -21,9 +21,10 @@ model Student {
 }
 
 model Team {
-  teamId    Int    @id @default(autoincrement())
-  teamName  String
-  teamClass String
+  teamId     Int    @id @default(autoincrement())
+  teamName   String
+  teamClass  String
+  votesCount Int    @default(0)
 
   logs Log[]
 }

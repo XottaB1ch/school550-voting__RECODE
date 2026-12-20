@@ -1,0 +1,18 @@
+{
+  "isActive": true,
+  "requiredTeamsCount": 3,
+  "teams": {
+    "phase1_teams": [
+      "team_alpha",
+      "team_bravo",
+      "team_charlie",
+      "team_delta",
+      "team_echo"
+    ],
+    "phase2_teams": [
+      "team_foxtrot",
+      "team_golf",
+      "team_hotel"
+    ]
+  }
+}
