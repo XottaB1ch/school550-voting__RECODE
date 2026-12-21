@@ -13,6 +13,7 @@ model Student {
   secondaryName String
   familyName    String?
   studentClass  String
+  password      String
 
   is_voted Boolean @default(false)
   is_shown Boolean @default(false)
@@ -32,10 +33,9 @@ model Team {
 }
 
 model Log {
-  logId       Int      @id @default(autoincrement())
-  ipAddress   String
-  fingerprint String
-  createdAt   DateTime @default(now())
+  logId     Int      @id @default(autoincrement())
+  ipAddress String
+  createdAt DateTime @default(now())
 
   votedStudentId Int
   votedStudent   Student @relation(fields: [votedStudentId], references: [studentId])

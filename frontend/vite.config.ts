@@ -29,14 +29,7 @@ export default defineConfig(({ mode }) => {
         allowedHosts: isDev ? ['lvh.me', '.lvh.me'] : [],
         fs: {
             strict: false,
-        },
-        proxy: {
-            '/api': {
-                target: 'https://api.school550-voting.ru',
-                changeOrigin: true,
-                rewrite: (path) => path.replace(/^\/api/, ''),
-            },
-        },
+        }
     },
   }
 })

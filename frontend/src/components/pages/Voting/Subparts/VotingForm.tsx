@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react"
+import { CalendarIcon } from "lucide-react"
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -8,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import Fuse from "fuse.js"
 
 import { getRightPluralWordForm } from "@/utils/wordle"
-import { setCookie } from "@/utils/cookies_pack"
+import { CalendarModal } from "@/components/pages/Voting/Subparts/CalendarModal"
 
 import type { TEAM } from "@/types/team"
 import { type STUDENT, STUDENT_EMPTY } from "@/types/student"
@@ -26,19 +27,19 @@ export function VotingForm() {
         const fetchInitialData = async () => {
             try {
                 const [configResponse, studentsResponse, teamsResponse] = await Promise.all([
-                    fetch("/api/config", {
+                    fetch("api.school550-voting.ru/config", {
                         method: "GET",
                         headers: {
                             Accept: "application/json"
                         }
                     }),
-                    fetch("/api/students", {
+                    fetch("api.school550-voting.ru/students", {
                         method: "GET",
                         headers: {
                             Accept: "application/json"
                         }
                     }),
-                    fetch("/api/teams", {
+                    fetch("api.school550-voting.ru/teams", {
                         method: "GET",
                         headers: {
                             Accept: "application/json"
@@ -89,6 +90,7 @@ export function VotingForm() {
     const [selectedStudent, setSelectedStudent] = useState<STUDENT>(STUDENT_EMPTY)
     const [selectedTeamsIds, setselectedTeamsIds] = useState<number[]>([])
     const isStudentSelected = selectedStudent.studentId !== STUDENT_EMPTY.studentId
+    const [birthDate, setBirthDate] = useState<Date | undefined>(undefined)
 
     //Assits variables and events.
     const onTeamClicked = useCallback((teamId: number) => {
@@ -113,7 +115,7 @@ export function VotingForm() {
         document.addEventListener("mousedown", handleClickOutside)
         return () => document.removeEventListener("mousedown", handleClickOutside)
     }, [isStudentSelected, selectedStudent])
-
+    const [isCalendarOpen, setIsCalendarOpen] = useState(false)
     
     return (
         <Card className="w-[90vw] max-w-md bg-white rounded-3xl shadow-2xl">
@@ -158,6 +160,28 @@ export function VotingForm() {
                         </div>
                     )}
                 </div>
+                
+                {/*Модальное окно календаря*/}
+                <div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full justify-start text-left font-normal"
+                        onClick={() => setIsCalendarOpen(true)}
+                    >
+                        <CalendarIcon className="mr-2 h-4 w-4 text-slate-500" />
+                        {birthDate ? `Дата рождения: ${birthDate.toLocaleDateString("ru-RU")}` : "Выбрать дату рождения"}
+                    </Button>
+                </div>
+                <CalendarModal
+                    open={isCalendarOpen}
+                    onOpenChange={setIsCalendarOpen}
+                    selectedDate={birthDate}
+                    onSelectDate={(date) => {
+                        setBirthDate(date)
+                        setIsCalendarOpen(false)
+                    }}
+                />
 
                 <h6 className="text-sm text-slate-500">Выбрано команд: {selectedTeamsIds.length}/{requiredTeamsAmmount}</h6>
 
@@ -185,14 +209,15 @@ export function VotingForm() {
                         })}
                     </div>
                 </div>
+                
                 <div className="flex flex-wrap gap-3 pt-2">
                     <Button
-                        disabled={selectedTeamsIds.length !== requiredTeamsAmmount || !isStudentSelected}
-                        onClick={() => {
-                                setCookie("is_user_voted", "true", {lifeTime: 30 * 24 * 60 * 60, sameSite: "Lax", domain: "GLOBAL"})
-                                setCurrentState("vote_success")
-                            }
+                        disabled={
+                            selectedTeamsIds.length !== requiredTeamsAmmount || 
+                            !isStudentSelected ||
+                            !birthDate
                         }
+                        onClick={() => {setCurrentState("vote_success")}}
                     >
                         Проголосовать (Успех)
                     </Button>
