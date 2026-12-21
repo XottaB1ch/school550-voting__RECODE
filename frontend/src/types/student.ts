@@ -1,13 +1,15 @@
 export type STUDENT = {
-    id: number
-    class: string
-    secondary_name: string
-    primary_name: string
+    studentId: number
+    primaryName: string
+    secondaryName: string
+    familyName: string
+    studentClass: string
 }
 
 export const STUDENT_EMPTY: STUDENT = {
-    id: -1,
-    class: '',
-    secondary_name: '',
-    primary_name: ''
+    studentId: -1,
+    primaryName: "",
+    secondaryName: "",
+    familyName: "",
+    studentClass: ""
 }
