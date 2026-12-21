@@ -159,12 +159,17 @@ app.post("/vote",
 //API ДЛЯ БАЯР И ГОСПОД (Admin).
 //==========================================
 
-const AdminLogSchema = z.object({
+const AdminLoginSchema = z.object({
     password: z.string().min(1, "Password is required")
 })
 
+const AdminTeamsParamsSchema = z.object({
+    action: z.enum(["show", "hide"]),
+    target: z.enum(["all", "phase1", "phase2"])
+})
+
 app.post("/admin/login",
-    zValidator("json", AdminLogSchema, (result, c) => {
+    zValidator("json", AdminLoginSchema, (result, c) => {
         if (!result.success) return c.json({
             error: "Password is required",
             details: z.flattenError(result.error).fieldErrors
@@ -178,7 +183,7 @@ app.post("/admin/login",
         if (!expectedHash || !jwtSecret) return c.json({ error: "Server configuration error" }, 500)
         if (!password || !(await bcrypt.compare(password, expectedHash))) return c.json({ error: "Invalid admin password" }, 401)
         
-        // Генерируем токен на 24 часа
+        // JWT токен на 24 часа
         const adminConfig = getAdminConfig()
         const session = {
             name: "school550_admin_session",
@@ -204,6 +209,24 @@ app.get("/admin/logs", async (c) => {
     const logs = await prisma.log.findMany()
     return c.json(logs)
 })
+
+app.post( "/admin/team/:action/:target",
+    zValidator("param", AdminTeamsParamsSchema),
+    async (c) => {
+        const { action, target } = c.req.valid("param")
+
+        if(target.includes("phase")) {
+            const votingConfig = getVotingConfig()
+            const configKey = `${target}_teams_ids` as keyof typeof votingConfig.teams
+            prisma.team.updateMany({
+                where: { teamId: {in: votingConfig.teams[configKey].map(Number)}},
+                data: { is_shown: action === "show" }
+            })
+        } else {
+            prisma.team.updateMany({data: { is_shown: action === "show" }})
+        }
+    }
+)
 
 
 export default app

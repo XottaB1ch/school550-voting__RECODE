@@ -86,7 +86,7 @@ export function CalendarModal({
                                     </SelectContent>
                                 </Select>
                             )
-                        },
+                        }
                     }}
                 />
             </DialogContent>
