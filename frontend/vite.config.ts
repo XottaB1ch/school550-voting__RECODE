@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-         react(),
+        react(),
         tailwindcss(),
     ],
     resolve: {
@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => {
         allowedHosts: isDev ? ['lvh.me', '.lvh.me'] : [],
         fs: {
             strict: false,
-        },
+        }
     },
   }
 })

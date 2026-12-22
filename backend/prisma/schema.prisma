@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Student {
+  studentId     Int    @id @default(autoincrement())
+  primaryName   String
+  secondaryName String @default("")
+  familyName    String
+  studentClass  String
+  password      String
+
+  is_voted Boolean @default(false)
+  is_shown Boolean @default(false)
+
+  logs Log[]
+}
+
+model Team {
+  teamId     Int    @id @default(autoincrement())
+  teamName   String
+  teamClass  String
+  votesCount Int    @default(0)
+
+  is_shown Boolean @default(false)
+
+  logs Log[]
+}
+
+model Log {
+  logId     Int      @id @default(autoincrement())
+  ipAddress String
+  createdAt DateTime @default(now())
+
+  votedStudentId Int
+  votedStudent   Student @relation(fields: [votedStudentId], references: [studentId])
+
+  chosenTeams Team[]
+}

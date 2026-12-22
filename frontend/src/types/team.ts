@@ -1,11 +1,13 @@
 export type TEAM = {
-    id: number
-    name: string
-    class: string
+    teamId: number
+    teamName: string
+    teamClass: string
+    votesCount: string
 }
 
 export const TEAM_EMPTY: TEAM = {
-    id: -1,
-    name: "",
-    class: "",
+    teamId: -1,
+    teamName: "",
+    teamClass: "",
+    votesCount: ""
 }

@@ -1,12 +1,12 @@
 type SAME_SITE = "Strict" | "Lax" | "None"
 
 export interface COOKIE_PARAMS {
-    lifeTime?: number | string | Date, // Время жизни в секундах (number ==> Max-Age) или точная дата строкой/объектом Date (string|Date ==> Expires).
-    path?:string,
-    domain?: string | "GLOBAL",
-    sameSite?: SAME_SITE,
-    secure?: boolean,
-    httpOnly?: boolean, // На клиенте JS не может установить true, но полезно для типизации/SSR.
+    lifeTime?: number | string | Date // Время жизни в секундах (number ==> Max-Age) или точная дата строкой/объектом Date (string|Date ==> Expires).
+    path?:string
+    domain?: string | "GLOBAL"
+    sameSite?: SAME_SITE
+    secure?: boolean
+    httpOnly?: boolean // На клиенте JS не может установить true, но полезно для типизации/SSR.
     partitioned?: boolean
 }
 
@@ -22,11 +22,11 @@ export function getGlobalSiteDomain(): string | undefined {
 
     // Проверяем на localhost или IP-адреса т.к. в этом случае при передачи домена кука не сохранится.
     if (hostname === "localhost" || hostname === "127.0.0.1" || /^(\d+\.){3}\d+$/.test(hostname)) {
-        return undefined; // Браузеры запрещают ставить общие куки для localhost и IP
+        return undefined // Браузеры запрещают ставить общие куки для localhost и IP
     }
 
-    const parts = hostname.split("."); // admin.example.ru" -> ["admin", "example", "ru"]
-    return parts.length >= 2 ? `.${parts.slice(-2).join(".")}` : undefined;
+    const parts = hostname.split(".") // admin.example.ru" -> ["admin", "example", "ru"]
+    return parts.length >= 2 ? `.${parts.slice(-2).join(".")}` : undefined
 }
 
 export function getCookieByName(name: string): string | undefined {
@@ -35,7 +35,7 @@ export function getCookieByName(name: string): string | undefined {
      */
     if (typeof document === "undefined") return undefined
 
-    const specialChars = encodeURIComponent(name).replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1')
+    const specialChars = encodeURIComponent(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const matches = document.cookie.match(new RegExp(`(?:^|; )${specialChars}=([^;]*)`))
 
     return matches ? decodeURIComponent(matches[1]) : undefined
@@ -91,7 +91,7 @@ export function setCookie(name: string, value:string, params: COOKIE_PARAMS = {}
     _cookie += `path=${_params.path || "/"}; `
 
     // Domain, global domain.
-    const domain = _params.domain === "GLOBAL" ? getGlobalSiteDomain() : _params.domain;
+    const domain = _params.domain === "GLOBAL" ? getGlobalSiteDomain() : _params.domain
     if (domain) { _cookie += `domain=${domain}; ` }
 
     if (_params.secure){_cookie += "secure; "}

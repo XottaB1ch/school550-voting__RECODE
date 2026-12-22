@@ -1,0 +1,11 @@
+{
+  "session": {
+    "name": "school550_admin_session",
+    "lifetimeSec": 86400
+  },
+  "intervalsMs": {
+    "refresh": 30000,
+    "logsRefresh": 30000,
+    "statusCheck": 3000
+  }
+}
