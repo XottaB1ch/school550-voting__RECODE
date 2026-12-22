@@ -7,8 +7,5 @@
     "refresh": 30000,
     "logsRefresh": 30000,
     "statusCheck": 3000
-  },
-  "security": {
-    "allowedIps": []
   }
 }
