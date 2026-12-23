@@ -12,7 +12,6 @@ import type { POSSIBLE_STATES } from "@/types/possible_site_states"
 export default function VotingPageMain(){
     const [currentState, setCurrentState] = useState<POSSIBLE_STATES>(() => {
         if (getCookieByName('voting_agreement_accepted') === undefined) {return "agreement"}
-        if (getCookieByName('is_user_voted') !== undefined) {return "vote_success"}
         return "voting"
     })
 

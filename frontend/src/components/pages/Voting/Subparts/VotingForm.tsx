@@ -210,6 +210,7 @@ export function VotingForm() {
                 <CardTitle>{`Выберите себя в списке, а также ${requiredTeamsCount} ${getRightPluralWordForm(requiredTeamsCount, "команду", "команды", "команд")}`}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4" inert={isSubmitting} aria-busy={isSubmitting}>
+
                 {/*Контейнер для поля ввода ФИО ученика и списка учеников*/}
                 <div className="relative" ref={studentListDivContainerRef}>
                     <Input placeholder="Начните вводить ФИО ученика..." value={searchQuery}
@@ -274,9 +275,8 @@ export function VotingForm() {
                     }}
                 />
 
-                <h6 className="text-sm text-slate-500">Выбрано команд: {selectedTeamIds.length}/{requiredTeamsCount}</h6>
-
                 {/*Контейнер для списка команд*/}
+                <h6 className="text-sm text-slate-500">Выбрано команд: {selectedTeamIds.length}/{requiredTeamsCount}</h6>
                 <div className="border border-slate-200 rounded-2xl overflow-hidden">
                     <div className="max-h-70 overflow-y-auto custom-scrollbar p-1.5 space-y-1.5">
                         {sortedTeamsList.map((team) => {
@@ -303,8 +303,9 @@ export function VotingForm() {
 
                 {submitError && <p role="alert" className="text-sm text-red-600">{submitError}</p>}
 
-                <div className="flex flex-wrap gap-3 pt-2">
+                <div className="w-full flex flex-wrap gap-3 pt-2 justify-center">
                     <Button
+                        className="w-4/5 min-w-50 h-12 text-base"
                         disabled={
                             selectedTeamIds.length !== requiredTeamsCount ||
                             !isStudentSelected ||
@@ -315,6 +316,16 @@ export function VotingForm() {
                     >
                         {isSubmitting ? "Отправка..." : "Проголосовать"}
                     </Button>
+                    <p className="text-xs text-slate-500 text-center">
+                        Нажимая "Далее", вы соглашаетесь с условиями, изложенными в{" "}
+                        <a
+                            href="user_agreement.pdf"
+                            className="text-(--primary-color) underline font-semibold hover:text-(--primary-dark)"
+                            target="_blank"
+                        >
+                            пользовательском соглашении
+                        </a>
+                    </p>
                 </div>
             </CardContent>
         </Card>
