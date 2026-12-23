@@ -1,32 +1,7 @@
-// config.ts
+import type { AdminConfig, VotingConfig, DeepPartial } from "../types/config.js"
 import fs from "node:fs"
 import path from "node:path"
-import { ServerConfigError } from "./voting_errors.js"
-
-//==========================================
-// Типы
-//==========================================
-
-export interface VotingConfig {
-    isActive: boolean
-    requiredTeamsCount: number
-    teams: {
-        phase1_teams_ids: number[]
-        phase2_teams_ids: number[]
-    }
-}
-
-export interface AdminConfig {
-    session: {
-        name: string
-        lifetimeSec: number
-    }
-    intervalsMs: {
-        refresh: number
-        logsRefresh: number
-        statusCheck: number
-    }
-}
+import { ServerConfigError } from "./voting_errors.ts"
 
 //==========================================
 // Live-геттер с кэшем по mtimeMs
@@ -50,14 +25,13 @@ function createLiveConfig<T>(filename: string, validate: (value: unknown) => val
                 }
                 cachedData = parsedData
                 lastModifiedTime = stats.mtimeMs
-                console.log(`[Config] Обновлен конфиг: ${filename}`)
+                console.log(`[Config] Config updated: ${filename}`)
             }
 
             return cachedData
         } catch (error) {
-            console.error(`[Config] Ошибка чтения ${filename}:`, error)
-            if (cachedData) return cachedData
-            throw error
+            console.error(`[Config] Read error ${filename}:`, error)
+            throw new ServerConfigError(`Unable to load valid config: ${filename}`)
         }
     }
 }
@@ -112,13 +86,6 @@ export const getAdminConfig = createLiveConfig<AdminConfig>("admin_config.json",
 //==========================================
 // Deep partial + deep merge — для частичных апдейтов
 //==========================================
-
-// Все поля опциональны; вложенные объекты рекурсивно; массивы заменяются целиком
-type DeepPartial<T> = T extends (infer U)[]
-    ? U[]
-    : T extends object
-        ? { [K in keyof T]?: DeepPartial<T[K]> }
-        : T
 
 function deepMerge<T>(base: T, patch: DeepPartial<T>): T {
     // Массив в патче — заменяем целиком (не мержим поэлементно)

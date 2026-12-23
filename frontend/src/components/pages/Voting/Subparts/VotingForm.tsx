@@ -6,74 +6,144 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 
+import { format } from "date-fns"
 import Fuse from "fuse.js"
 
 import { getRightPluralWordForm } from "@/utils/wordle"
 import { CalendarModal } from "@/components/pages/Voting/Subparts/CalendarModal"
+import { publicApi } from "@/api/client"
 
 import type { TEAM } from "@/types/team"
 import { type STUDENT, STUDENT_EMPTY } from "@/types/student"
 import { useVotingContext } from "@/components/contexts/votingContext"
 
+function formatStudentFIO(student: STUDENT) {
+    return [student.familyName, student.primaryName, student.secondaryName].filter(Boolean).join(" ")
+}
+
+const voteErrors = new Map([
+    ["INVALID_PASSWORD", "Неверная дата рождения."],
+    ["STUDENT_NOT_FOUND", "Ученик не найден. Обновите страницу."],
+    ["ALREADY_VOTED", "Этот ученик уже проголосовал."],
+    ["INVALID_TEAMS_COUNT", "Изменилось количество команд для выбора. Обновите страницу."],
+    ["TEAMS_NOT_FOUND", "Список команд изменился. Обновите страницу."],
+    ["VOTING_INACTIVE", "Голосование сейчас недоступно."],
+    ["VALIDATION_FAILED", "Проверьте введённые данные."],
+    ["SERVER_CONFIG_ERROR", "Ошибка настроек голосования."],
+])
+
 export function VotingForm() {
-    //Setup variables.
+    const [minYear, setMinYear] = useState(1950)
+    const [isLoading, setIsLoading] = useState(true)
+    const [attempt, setAttempt] = useState(0)
     const { setCurrentState } = useVotingContext()
     const [studentsList, setStudentsList] = useState<STUDENT[]>([])
     const [teamsList, setTeamsList] = useState<TEAM[]>([])
-    const [requiredTeamsAmmount, setRequiredCommandAmmount] = useState<number>(0)
+    const [requiredTeamsCount, setRequiredTeamsCount] = useState<number>(0)
+    const [loadError, setLoadError] = useState("")
+    const [submitError, setSubmitError] = useState("")
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [birthDate, setBirthDate] = useState<Date | undefined>(undefined)
 
-    //Requesdt setup variables from backend.
     useEffect(() => {
-        const fetchInitialData = async () => {
-            try {
-                const [configResponse, studentsResponse, teamsResponse] = await Promise.all([
-                    fetch("api.school550-voting.ru/config", {
-                        method: "GET",
-                        headers: {
-                            Accept: "application/json"
-                        }
-                    }),
-                    fetch("api.school550-voting.ru/students", {
-                        method: "GET",
-                        headers: {
-                            Accept: "application/json"
-                        }
-                    }),
-                    fetch("api.school550-voting.ru/teams", {
-                        method: "GET",
-                        headers: {
-                            Accept: "application/json"
-                        }
-                    })
-                
-                ])
-                if (!configResponse.ok) throw new Error(`HTTP Error on getting config: ${configResponse.status} ${configResponse.statusText}`)
-                if (!studentsResponse.ok) throw new Error(`HTTP Error on getting students: ${studentsResponse.status} ${studentsResponse.statusText}`)
-                if (!teamsResponse.ok) throw new Error(`HTTP Error on getting teams: ${teamsResponse.status} ${teamsResponse.statusText}`)
+        const controller = new AbortController()
+        const { signal } = controller
+        const options = { init: { signal } }
+        let disposed = false
+        const timer = setTimeout(() => controller.abort(), 6000)
 
-                const [config, studentsData, teamsData] = await Promise.all([
-                    configResponse.json(),
-                    studentsResponse.json(),
-                    teamsResponse.json()
+        async function fetchInitialData() {
+            try {
+                const configResponse = await publicApi.config.$get({}, options)
+                if (!configResponse.ok) throw new Error("CONFIG_LOAD_FAILED")
+                const config = await configResponse.json()
+                signal.throwIfAborted()
+                if (!config.isActive) {
+                    setCurrentState("disabled")
+                    return
+                }
+
+                const [students, teams, calendar] = await Promise.all([
+                    publicApi.students.$get({}, options),
+                    publicApi.teams.$get({}, options),
+                    publicApi.calendar.$get({}, options)
                 ])
-                
-                setRequiredCommandAmmount(config.requiredTeamsCount)
+                if (!students.ok || !teams.ok || !calendar.ok) throw new Error("DATA_LOAD_FAILED")
+                const [studentsData, teamsData, calendarData] = await Promise.all([
+                    students.json(), teams.json(), calendar.json()
+                ])
+                signal.throwIfAborted()
+                setMinYear(calendarData.minYear ?? 1950)
+                setRequiredTeamsCount(config.requiredTeamsCount)
                 setStudentsList(studentsData)
                 setTeamsList(teamsData)
-            } catch (error) { console.error("Error fetching initial data:", error) }
+            } catch (error) {
+                if (disposed) return
+                console.error(signal.aborted ? "LOAD_TIMEOUT" : "LOAD_FAILED", error)
+                setLoadError(signal.aborted ? "Сервер не ответил за 6 секунд." : "Не удалось загрузить данные для голосования.")
+            } finally {
+                clearTimeout(timer)
+                if (!disposed) setIsLoading(false)
+            }
         }
-        
-        fetchInitialData()
-    }, [])
+
+        void fetchInitialData()
+        return () => {
+            disposed = true
+            clearTimeout(timer)
+            controller.abort()
+        }
+    }, [setCurrentState, attempt])
+
+    const submitVote = async () => {
+        if (isSubmitting || !birthDate) return
+        setIsStudentsContainerOpened(false)
+        setIsSubmitting(true)
+        setSubmitError("")
+
+        try {
+            const response = await publicApi.vote.$post({
+                json: {
+                    studentId: selectedStudent.studentId,
+                    password: format(birthDate, "yyyy-MM-dd"),
+                    teamIds: selectedTeamIds
+                }
+            }, { init: { signal: AbortSignal.timeout(6000) } })
+
+            if (!response.ok) {
+                const body: unknown = await response.json().catch(() => null)
+                const code = body && typeof body === "object" && "code" in body && typeof body.code === "string"
+                    ? body.code : "UNKNOWN_ERROR"
+                console.error("VOTE_FAILED", code, response.status)
+                if (code === "INTERNAL_ERROR" || code === "UNKNOWN_ERROR") {
+                    setCurrentState("vote_error")
+                    return
+                }
+                setSubmitError(voteErrors.get(code) ?? "Не удалось записать голос. Попробуйте позже.")
+                return
+            }
+
+            const result: unknown = await response.json().catch(() => null)
+            const recorded = result && typeof result === "object" && "ok" in result && result.ok === true
+            setCurrentState(recorded ? "vote_success" : "vote_error")
+        } catch (error) {
+            console.error("VOTE_NETWORK_ERROR", error)
+            setSubmitError("Не удалось подтвердить запись голоса. Проверьте подключение.")
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
 
     //Search and lists.
-    const sortedTeamsList: TEAM[] = teamsList.toSorted((a, b) => {return (a.teamClass ?? "").localeCompare(b.teamClass, "ru", { numeric: true })})
+    const sortedTeamsList = useMemo(() => teamsList.toSorted((a, b) =>
+        a.teamClass.localeCompare(b.teamClass, "ru", { numeric: true })
+    ), [teamsList])
     const [searchQuery, setSearchQuery] = useState("")
     const studentsFuse = useMemo(() => {
-            return new Fuse(studentsList, {
+        return new Fuse(studentsList, {
             keys: [{
                 name: "fullName",
-                getFn: (student) =>[student.familyName, student.primaryName, student.secondaryName].filter(Boolean).join(" ")
+                getFn: formatStudentFIO
             }],
             useExtendedSearch: true,
             ignoreLocation: true,
@@ -81,34 +151,32 @@ export function VotingForm() {
         })
     }, [studentsList])
     const filteredStudentsList = useMemo(() => {
-        const cleanQuery = searchQuery.trim();
-        if (!cleanQuery) return studentsList;
-        return studentsFuse.search(cleanQuery).map((result) => result.item);
+        const cleanQuery = searchQuery.trim()
+        if (!cleanQuery) return studentsList
+        return studentsFuse.search(cleanQuery).map((result) => result.item)
     }, [searchQuery, studentsFuse, studentsList])
 
     //Selected data.
     const [selectedStudent, setSelectedStudent] = useState<STUDENT>(STUDENT_EMPTY)
-    const [selectedTeamsIds, setselectedTeamsIds] = useState<number[]>([])
+    const [selectedTeamIds, setSelectedTeamIds] = useState<number[]>([])
     const isStudentSelected = selectedStudent.studentId !== STUDENT_EMPTY.studentId
-    const [birthDate, setBirthDate] = useState<Date | undefined>(undefined)
 
-    //Assits variables and events.
+    // Selection handlers.
     const onTeamClicked = useCallback((teamId: number) => {
-        setselectedTeamsIds((prev) => {
-            if (prev.includes(teamId)) {return prev.filter((Id) => Id !== teamId)}
-            else {
-                if (prev.length >= requiredTeamsAmmount) {return prev}
-            }
+        setSubmitError("")
+        setSelectedTeamIds((prev) => {
+            if (prev.includes(teamId)) return prev.filter(id => id !== teamId)
+            if (prev.length >= requiredTeamsCount) return prev
             return [...prev, teamId]
         })
-    }, [requiredTeamsAmmount])
+    }, [requiredTeamsCount])
     const studentListDivContainerRef = useRef<HTMLDivElement>(null)
     const [isStudentsContainerOpened, setIsStudentsContainerOpened] = useState(false)
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (!studentListDivContainerRef.current?.contains(event.target as Node)) {
                 setIsStudentsContainerOpened(false)
-                setSearchQuery(isStudentSelected ? `${selectedStudent.familyName} ${selectedStudent.primaryName} ${selectedStudent.secondaryName}`.trim() : "")
+                setSearchQuery(isStudentSelected ? formatStudentFIO(selectedStudent) : "")
             }
         }
 
@@ -116,13 +184,32 @@ export function VotingForm() {
         return () => document.removeEventListener("mousedown", handleClickOutside)
     }, [isStudentSelected, selectedStudent])
     const [isCalendarOpen, setIsCalendarOpen] = useState(false)
-    
+
+    if (isLoading || loadError) {
+        return (
+            <Card className="w-[90vw] max-w-md bg-white rounded-3xl shadow-2xl">
+                <CardContent className="space-y-4 text-center">
+                    {isLoading ? <p role="status">Загружаем данные для голосования…</p> : (
+                        <>
+                            <p role="alert">{loadError}</p>
+                            <Button onClick={() => {
+                                setLoadError("")
+                                setIsLoading(true)
+                                setAttempt(value => value + 1)
+                            }}>Попробовать снова</Button>
+                        </>
+                    )}
+                </CardContent>
+            </Card>
+        )
+    }
+
     return (
         <Card className="w-[90vw] max-w-md bg-white rounded-3xl shadow-2xl">
             <CardHeader>
-                <CardTitle>{`Выберите себя в списке, а также ${requiredTeamsAmmount} ${getRightPluralWordForm(requiredTeamsAmmount, "команда", "команды", "команд")}`}</CardTitle>
+                <CardTitle>{`Выберите себя в списке, а также ${requiredTeamsCount} ${getRightPluralWordForm(requiredTeamsCount, "команду", "команды", "команд")}`}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4" inert={isSubmitting} aria-busy={isSubmitting}>
                 {/*Контейнер для поля ввода ФИО ученика и списка учеников*/}
                 <div className="relative" ref={studentListDivContainerRef}>
                     <Input placeholder="Начните вводить ФИО ученика..." value={searchQuery}
@@ -136,19 +223,21 @@ export function VotingForm() {
                         <div className="absolute top-full left-0 right-0 mt-2 border border-slate-200 rounded-2xl bg-white shadow-lg z-50 overflow-hidden">
                             <div className="max-h-70 overflow-y-auto custom-scrollbar p-1.5 space-y-1">
                                 {filteredStudentsList.length > 0 ? (filteredStudentsList.map((student) => (
-                                    <div key={student.studentId} 
+                                    <div key={student.studentId}
                                         className={
                                             `p-2.5 rounded-xl flex justify-between items-center cursor-pointer transition-colors
                                             ${student.studentId === selectedStudent.studentId ? "bg-blue-100/80 text-blue-900": "hover:bg-slate-100"}`
                                         }
                                         onClick={() => {
                                             setSelectedStudent(student)
-                                            setSearchQuery(`${student.familyName} ${student.primaryName} ${student.secondaryName}`.trim())
+                                            setBirthDate(undefined)
+                                            setSubmitError("")
+                                            setSearchQuery(formatStudentFIO(student))
                                             setIsStudentsContainerOpened(false)
                                         }
                                     }>
                                         <label className="flex-1 flex justify-between items-center cursor-pointer">
-                                            <span className="font-medium">{`${student.familyName} ${student.primaryName} ${student.secondaryName}`.trim()}</span>
+                                            <span className="font-medium">{formatStudentFIO(student)}</span>
                                             <span className="text-sm text-slate-500">{student.studentClass}</span>
                                         </label>
                                     </div>
@@ -160,7 +249,7 @@ export function VotingForm() {
                         </div>
                     )}
                 </div>
-                
+
                 {/*Модальное окно календаря*/}
                 <div>
                     <Button
@@ -170,31 +259,33 @@ export function VotingForm() {
                         onClick={() => setIsCalendarOpen(true)}
                     >
                         <CalendarIcon className="mr-2 h-4 w-4 text-slate-500" />
-                        {birthDate ? `Дата рождения: ${birthDate.toLocaleDateString("ru-RU")}` : "Выбрать дату рождения"}
+                        {birthDate ? `Дата рождения: ${format(birthDate, "dd.MM.yyyy")}` : "Выбрать дату рождения"}
                     </Button>
                 </div>
                 <CalendarModal
+                    minYear={minYear}
                     open={isCalendarOpen}
                     onOpenChange={setIsCalendarOpen}
                     selectedDate={birthDate}
                     onSelectDate={(date) => {
+                        setSubmitError("")
                         setBirthDate(date)
                         setIsCalendarOpen(false)
                     }}
                 />
 
-                <h6 className="text-sm text-slate-500">Выбрано команд: {selectedTeamsIds.length}/{requiredTeamsAmmount}</h6>
+                <h6 className="text-sm text-slate-500">Выбрано команд: {selectedTeamIds.length}/{requiredTeamsCount}</h6>
 
                 {/*Контейнер для списка команд*/}
                 <div className="border border-slate-200 rounded-2xl overflow-hidden">
                     <div className="max-h-70 overflow-y-auto custom-scrollbar p-1.5 space-y-1.5">
                         {sortedTeamsList.map((team) => {
-                            const isChecked = selectedTeamsIds.includes(team.teamId)
+                            const isChecked = selectedTeamIds.includes(team.teamId)
 
                             return (
-                                <div key={team.teamId} 
+                                <div key={team.teamId}
                                     className={
-                                        `p-3 rounded-xl flex items-center gap-3 cursor-pointer transition-colors 
+                                        `p-3 rounded-xl flex items-center gap-3 cursor-pointer transition-colors
                                         ${isChecked ? "bg-blue-50/80" : "bg-slate-50 hover:bg-slate-100"}`
                                     }
                                     onClick={() => onTeamClicked(team.teamId)}
@@ -209,17 +300,20 @@ export function VotingForm() {
                         })}
                     </div>
                 </div>
-                
+
+                {submitError && <p role="alert" className="text-sm text-red-600">{submitError}</p>}
+
                 <div className="flex flex-wrap gap-3 pt-2">
                     <Button
                         disabled={
-                            selectedTeamsIds.length !== requiredTeamsAmmount || 
+                            selectedTeamIds.length !== requiredTeamsCount ||
                             !isStudentSelected ||
-                            !birthDate
+                            !birthDate ||
+                            isSubmitting
                         }
-                        onClick={() => {setCurrentState("vote_success")}}
+                        onClick={submitVote}
                     >
-                        Проголосовать (Успех)
+                        {isSubmitting ? "Отправка..." : "Проголосовать"}
                     </Button>
                 </div>
             </CardContent>

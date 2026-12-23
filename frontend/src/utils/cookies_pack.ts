@@ -6,7 +6,6 @@ export interface COOKIE_PARAMS {
     domain?: string | "GLOBAL"
     sameSite?: SAME_SITE
     secure?: boolean
-    httpOnly?: boolean // На клиенте JS не может установить true, но полезно для типизации/SSR.
     partitioned?: boolean
 }
 
@@ -65,8 +64,7 @@ export function getCookieByValue(value: string): string[] | undefined {
 
 export function setCookie(name: string, value:string, params: COOKIE_PARAMS = {}) {
     /**
-     * порядок параметров: name=value; Max-Age|Expires; Path; Domain; Secure; SameSite; HttpOnly; Partioned.
-     * httpOnly куки нельзя прочитать в JS (Работает только на backend).
+     * порядок параметров: name=value; Max-Age|Expires; Path; Domain; Secure; SameSite; Partitioned.
      */
     const _params: COOKIE_PARAMS = {...params}
     let _cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; `
@@ -96,7 +94,6 @@ export function setCookie(name: string, value:string, params: COOKIE_PARAMS = {}
 
     if (_params.secure){_cookie += "secure; "}
     if (_params.sameSite){_cookie += `samesite=${_params.sameSite}; `}
-    if (_params.httpOnly){_cookie += "httponly; "}
     if (_params.partitioned){_cookie += "partitioned"}
 
     if (typeof document !== "undefined"){document.cookie = _cookie}

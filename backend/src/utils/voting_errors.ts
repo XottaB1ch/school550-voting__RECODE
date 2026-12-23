@@ -1,16 +1,4 @@
-export type ErrorCode =
-    | "VALIDATION_FAILED"
-    | "STUDENT_NOT_FOUND"
-    | "ALREADY_VOTED"
-    | "INVALID_PASSWORD"
-    | "INVALID_ADMIN_PASSWORD"
-    | "TEAMS_NOT_FOUND"
-    | "VOTING_INACTIVE"
-    | "INVALID_TEAMS_COUNT"
-    | "SERVER_CONFIG_ERROR"
-    | "INTERNAL_ERROR"
-
-type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 500
+import type { ErrorCode, ErrorStatus } from "../types/errors.js"
 
 export abstract class HttpError extends Error {
     abstract readonly status: ErrorStatus
