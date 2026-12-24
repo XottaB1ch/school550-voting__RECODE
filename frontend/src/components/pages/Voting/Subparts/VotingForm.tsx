@@ -207,7 +207,7 @@ export function VotingForm() {
     return (
         <Card className="w-[90vw] max-w-md bg-white rounded-3xl shadow-2xl">
             <CardHeader>
-                <CardTitle>{`Выберите себя в списке, а также ${requiredTeamsCount} ${getRightPluralWordForm(requiredTeamsCount, "команду", "команды", "команд")}`}</CardTitle>
+                <CardTitle>{`Выберите участника и отметьте ${requiredTeamsCount} ${getRightPluralWordForm(requiredTeamsCount, "номер", "номера", "номеров")}`}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4" inert={isSubmitting} aria-busy={isSubmitting}>
 
