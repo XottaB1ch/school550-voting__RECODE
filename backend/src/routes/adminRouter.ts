@@ -9,6 +9,7 @@ import { defaults, resultsSchema, settingsSchema, getResultsConfig, saveResults,
 import { publish } from "../utils/events.js"
 import { setAdminConfig } from "../utils/config.js"
 
+import { sameClass } from "../utils/classMatch.js"
 import { prisma } from "../db/prisma.js"
 import { getAdminConfig, getVotingConfig, setVotingConfig } from "../utils/config.ts"
 import { validationHook } from "../utils/validation.ts"
@@ -99,6 +100,11 @@ export const adminRouter = authRouter
         ])
         return c.json({ total, voted, teams })
     })
+    .post("/own-class", zValidator("json", z.object({ allowOwnClass: z.boolean() }), validationHook), c => {
+        setVotingConfig(c.req.valid("json"))
+        publish("settings")
+        return c.json({ ok: true })
+    })
     .post("/manual", zValidator("json", manualSchema, validationHook), async c => {
         const { studentId, teamIds, author } = c.req.valid("json")
         const config = getVotingConfig()
@@ -107,6 +113,14 @@ export const adminRouter = authRouter
         const ipAddress = c.env.incoming.socket.remoteAddress || "unknown"
         await prisma.$transaction(async tx => {
             if (studentId) {
+                if (config.allowOwnClass === false) {
+                    const voter = await tx.student.findUnique({ where: { studentId }, select: { studentClass: true } })
+                    const selected = await tx.team.findMany({
+                        where: { teamId: { in: teamIds } }, select: { teamClass: true }
+                    })
+                    if (voter && selected.some(t => sameClass(voter.studentClass, t.teamClass)))
+                        throw new HTTPException(409, { message: "Нельзя голосовать за свой класс" })
+                }
                 const student = await tx.student.updateMany({
                     where: { studentId, is_voted: false, is_shown: true }, data: { is_voted: true }
                 })

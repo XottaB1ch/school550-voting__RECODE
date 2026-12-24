@@ -1,4 +1,5 @@
-﻿import { useState, type FormEvent } from "react"
+﻿import { sameClass } from "@/utils/classMatch"
+import { useState, type FormEvent } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { adminApi, publicApi } from "@/api/client"
 import type { StudentItem } from "@/types/api"
@@ -101,7 +102,7 @@ export default function Manual() {
     const [studentMode, setMode] = useState(true)
     const [studentId, setStudent] = useState<number | null>(null)
     const [author, setAuthor] = useState("System")
-    const [ids, setIds] = useState<number[]>([])
+    const [selectedIds, setIds] = useState<number[]>([])
     const [revision, setRevision] = useState(0)
     const [confirm, setConfirm] = useState(false)
     const query = useQuery({
@@ -111,15 +112,21 @@ export default function Manual() {
         refetchInterval: online ? false : settings.admin.intervalsMs.refresh,
     })
     const student = query.data?.find((s) => s.studentId === studentId)
-    const teams = overview.teams.filter((t) => t.is_shown)
+    const excludeOwn = studentMode && student && settings.voting.allowOwnClass === false
+    const teams = overview.teams.filter((t) => t.is_shown &&
+        !(excludeOwn && sameClass(student.studentClass, t.teamClass)))
     const max = Math.min(settings.voting.requiredTeamsCount, teams.length)
+    const ids = selectedIds.filter(id => teams.some(t => t.teamId === id)).slice(0, max)
+    if (ids.length !== selectedIds.length) {
+        setIds(ids)
+        setConfirm(false)
+    }
     const blocked =
         studentMode && !settings.voting.isActive ? "Голосование закрыто" : !max ? "Нет активных команд" : ""
     const valid =
         !blocked &&
         ids.length > 0 &&
         ids.length <= max &&
-        ids.every((id) => teams.some((t) => t.teamId === id)) &&
         (studentMode ? !!student : !!author.trim())
     function reset() {
         setStudent(null)
@@ -188,6 +195,8 @@ export default function Manual() {
                         </label>
                     </>
                 )}
+                {excludeOwn && overview.teams.some(t => t.is_shown && sameClass(student.studentClass, t.teamClass)) &&
+                    <small>Свой класс исключён из списка команд.</small>}
                 <strong>{blocked || (max === 1 ? "Выберите одну команду" : "Команды · от 1 до " + max)}</strong>
                 {!blocked &&
                     Array.from({ length: max }, (_, i) => (

@@ -47,6 +47,7 @@ function isNumberArray(value: unknown): value is number[] {
 function isVotingConfig(value: unknown): value is VotingConfig {
     if (typeof value !== "object" || value === null) return false
     const config = value as Record<string, unknown>
+    if (config["allowOwnClass"] !== undefined && typeof config["allowOwnClass"] !== "boolean") return false
     if (typeof config["isActive"] !== "boolean") return false
     if (typeof config["requiredTeamsCount"] !== "number" ||
         !Number.isInteger(config["requiredTeamsCount"]) ||

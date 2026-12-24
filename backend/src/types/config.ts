@@ -1,5 +1,6 @@
 export interface VotingConfig {
     isActive: boolean
+    allowOwnClass?: boolean
     requiredTeamsCount: number
     teams: {
         phase1_teams_ids: number[]

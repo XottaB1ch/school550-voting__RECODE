@@ -1,3 +1,4 @@
+import { sameClass } from "@/utils/classMatch"
 import { useState, useCallback, useRef, useEffect, useMemo } from "react"
 import { CalendarIcon } from "lucide-react"
 
@@ -23,6 +24,7 @@ function formatStudentFIO(student: STUDENT) {
 }
 
 const voteErrors = new Map([
+    ["OWN_CLASS_FORBIDDEN", "Нельзя голосовать за свой класс. Выберите другую команду."],
     ["INVALID_PASSWORD", "Неверная дата рождения."],
     ["STUDENT_NOT_FOUND", "Ученик не найден. Обновите страницу."],
     ["ALREADY_VOTED", "Этот ученик уже проголосовал."],
@@ -39,6 +41,7 @@ export function VotingForm() {
     const [attempt, setAttempt] = useState(0)
     const { setCurrentState } = useVotingContext()
     const [studentsList, setStudentsList] = useState<STUDENT[]>([])
+    const [allowOwnClass, setAllowOwnClass] = useState(true)
     const [teamsList, setTeamsList] = useState<TEAM[]>([])
     const [selectedTeamIds, setSelectedTeamIds] = useState<number[]>([])
     const [requiredTeamsCount, setRequiredTeamsCount] = useState<number>(0)
@@ -87,6 +90,7 @@ export function VotingForm() {
                 signal.throwIfAborted()
                 setMinYear(calendarData.minYear ?? 1950)
                 setRequiredTeamsCount(config.requiredTeamsCount)
+                setAllowOwnClass(config.allowOwnClass !== false)
                 setStudentsList(studentsData)
                 setTeamsList(teamsData)
                 setSelectedTeamIds(ids => ids.filter(id => teamsData.some(team => team.teamId === id)).slice(0, config.requiredTeamsCount))
@@ -174,6 +178,13 @@ export function VotingForm() {
     //Selected data.
     const [selectedStudent, setSelectedStudent] = useState<STUDENT>(STUDENT_EMPTY)
     const isStudentSelected = selectedStudent.studentId !== STUDENT_EMPTY.studentId
+
+    const ownTeams = !allowOwnClass && isStudentSelected
+        ? teamsList.filter(t => sameClass(selectedStudent.studentClass, t.teamClass)).map(t => t.teamId)
+        : []
+    if (selectedTeamIds.some(id => ownTeams.includes(id))) {
+        setSelectedTeamIds(selectedTeamIds.filter(id => !ownTeams.includes(id)))
+    }
 
     // Selection handlers.
     const onTeamClicked = useCallback((teamId: number) => {
@@ -290,24 +301,31 @@ export function VotingForm() {
                 />
 
                 {/*Контейнер для списка команд*/}
+                {ownTeams.length > 0 && (
+                    <p className="text-sm text-slate-600">Голосовать за свой класс нельзя.</p>
+                )}
+                {teamsList.length - ownTeams.length < requiredTeamsCount && (
+                    <p role="alert" className="text-sm text-red-600">Недостаточно доступных команд. Обратитесь к организатору.</p>
+                )}
                 <h6 className="text-sm text-slate-500">Выбрано команд: {selectedTeamIds.length}/{requiredTeamsCount}</h6>
                 <div className="border border-slate-200 rounded-2xl overflow-hidden">
                     <div className="max-h-70 overflow-y-auto custom-scrollbar p-1.5 space-y-1.5">
                         {sortedTeamsList.map((team) => {
                             const isChecked = selectedTeamIds.includes(team.teamId)
+                            const own = ownTeams.includes(team.teamId)
 
                             return (
                                 <div key={team.teamId}
                                     className={
-                                        `p-3 rounded-xl flex items-center gap-3 cursor-pointer transition-colors
+                                        `p-3 rounded-xl flex items-center gap-3 transition-colors ${own ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                                         ${isChecked ? "bg-blue-50/80" : "bg-slate-50 hover:bg-slate-100"}`
                                     }
-                                    onClick={() => onTeamClicked(team.teamId)}
+                                    onClick={own ? undefined : () => onTeamClicked(team.teamId)}
                                 >
-                                    <Checkbox checked={isChecked} />
-                                    <label className="flex-1 flex justify-between items-center cursor-pointer">
+                                    <Checkbox checked={isChecked} disabled={own} />
+                                    <label className="flex-1 flex justify-between items-center cursor-inherit">
                                         <span className="font-medium">{team.teamName}</span>
-                                        <span className="text-sm text-slate-500">{team.teamClass}</span>
+                                        <span className="text-sm text-slate-500">{team.teamClass}{own && " · ваш класс"}</span>
                                     </label>
                                 </div>
                             )

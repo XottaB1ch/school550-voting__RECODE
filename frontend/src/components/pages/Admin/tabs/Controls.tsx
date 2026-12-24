@@ -2,7 +2,7 @@
 import { adminApi } from "@/api/client"
 import { useAdmin } from "../shared/context"
 import { read, timeout } from "../shared/api"
-import { Action, Confirm, Panel, Status } from "../shared/ui"
+import { Action, Confirm, Panel, Status, Toggle } from "../shared/ui"
 
 export default function Controls() {
     const {
@@ -30,6 +30,21 @@ export default function Controls() {
                 <p className="my-4 text-sm text-slate-500">
                     Остановка голосования не скрывает опубликованные результаты.
                 </p>
+                <fieldset disabled={busy} className="mb-4 border-y py-1 [&>label]:w-fit">
+                    <Toggle
+                        label="Разрешить голосование за свой класс"
+                        checked={voting.allowOwnClass !== false}
+                        onChange={(allowOwnClass) => void run(
+                            () => read(adminApi["own-class"].$post({ json: { allowOwnClass } }, timeout())),
+                            allowOwnClass ? "Можно голосовать за свой класс" : "Голосование за свой класс запрещено",
+                        )}
+                    />
+                    {voting.allowOwnClass === false && teams.filter(t => t.is_shown).length <= voting.requiredTeamsCount && (
+                        <p role="alert" className="pb-2 text-sm text-amber-700">
+                            Некоторым ученикам может не хватить команд. Покажите больше команд или уменьшите число номеров.
+                        </p>
+                    )}
+                </fieldset>
                 <Action
                     disabled={busy}
                     tone={voting.isActive ? "danger" : "primary"}

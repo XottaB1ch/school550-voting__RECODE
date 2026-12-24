@@ -3,6 +3,7 @@ import type { HttpBindings } from "@hono/node-server"
 import { zValidator } from "@hono/zod-validator"
 import { z } from "zod"
 
+import { sameClass } from "../utils/classMatch.js"
 import { prisma } from "../db/prisma.js"
 import { getVotingConfig } from "../utils/config.ts"
 import { getResultsConfig } from "../utils/settings.js"
@@ -40,8 +41,8 @@ export const publicRouter = new Hono<{ Bindings: HttpBindings }>()
         return c.json({ settings, teams })
     })
     .get("/config", (c) => {
-        const { isActive, requiredTeamsCount } = getVotingConfig()
-        return c.json({ isActive, requiredTeamsCount })
+        const { isActive, requiredTeamsCount, allowOwnClass = true } = getVotingConfig()
+        return c.json({ isActive, requiredTeamsCount, allowOwnClass })
     })
     .get("/calendar", async (c) => {
         // YYYY-MM-DD strings sort chronologically.
@@ -97,23 +98,25 @@ export const publicRouter = new Hono<{ Bindings: HttpBindings }>()
 
         const ipAddress = c.env.incoming.socket.remoteAddress || "unknown"
 
-        await prisma.$transaction(async (tx) => {
+        const recorded = await prisma.$transaction(async (tx) => {
             const student = await tx.student.findUnique({ where: { studentId } })
             if (!student) throw new StudentNotFoundError()
             if (student.password !== password) throw new VoteAuthError()
             if (student.is_voted) throw new AlreadyVotedError()
+
+            const teams = await tx.team.findMany({
+                where: { teamId: { in: teamIds }, is_shown: true },
+                select: { teamClass: true }
+            })
+            if (teams.length !== teamIds.length) throw new VoteTeamNotFoundError()
+            if (votingConfig.allowOwnClass === false && teams.some(t => sameClass(student.studentClass, t.teamClass)))
+                return false
 
             const studentUpdate = await tx.student.updateMany({
                 where: { studentId, is_voted: false },
                 data: { is_voted: true }
             })
             if (studentUpdate.count !== 1) throw new AlreadyVotedError()
-
-            const teams = await tx.team.findMany({
-                where: { teamId: { in: teamIds }, is_shown: true },
-                select: { teamId: true }
-            })
-            if (teams.length !== teamIds.length) throw new VoteTeamNotFoundError()
 
             await tx.team.updateMany({
                 where: { teamId: { in: teamIds } },
@@ -128,8 +131,10 @@ export const publicRouter = new Hono<{ Bindings: HttpBindings }>()
                     ipAddress
                 }
             })
+            return true
         })
 
+        if (!recorded) return c.json({ code: "OWN_CLASS_FORBIDDEN", error: "Нельзя голосовать за свой класс" }, 403)
         publish("votes")
         return c.json({ ok: true, message: "Vote processed successfully" }, 200)
     })

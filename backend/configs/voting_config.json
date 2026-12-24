@@ -1,5 +1,6 @@
 {
   "isActive": true,
+  "allowOwnClass": true,
   "requiredTeamsCount": 3,
   "teams": {
     "phase1_teams_ids": [
