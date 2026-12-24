@@ -1,4 +1,5 @@
 import { Hono } from "hono"
+import { publicBanners } from "./banners.js"
 import type { HttpBindings } from "@hono/node-server"
 import { zValidator } from "@hono/zod-validator"
 import { z } from "zod"
@@ -30,6 +31,7 @@ const VoteRequestSchema = z.object({
 })
 
 export const publicRouter = new Hono<{ Bindings: HttpBindings }>()
+    .route("/banners", publicBanners)
     .get("/events", events)
     .get("/results", async c => {
         c.header("Cache-Control", "no-store")

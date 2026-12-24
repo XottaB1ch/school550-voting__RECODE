@@ -63,6 +63,7 @@ frontend/.tmp/
 # ==========================================
 
 # Prisma generated client
+/voting-banners/
 backend/src/generated/prisma/
 
 # ==========================================

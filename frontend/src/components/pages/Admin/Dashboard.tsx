@@ -11,6 +11,8 @@ import Manual from "./tabs/Manual"
 import Controls from "./tabs/Controls"
 import ResultsSettings from "./tabs/ResultsSettings"
 import Configs from "./tabs/Configs"
+import Banners from "./tabs/Banners"
+import { Images } from "lucide-react"
 
 const tabs = [
     ["Обзор", LayoutDashboard, Overview],
@@ -18,6 +20,7 @@ const tabs = [
     ["Ручной голос", PencilLine, Manual],
     ["Управление", SlidersHorizontal, Controls],
     ["Результаты", ChartColumn, ResultsSettings],
+    ["Реклама", Images, Banners],
     ["Конфиги", Braces, Configs],
 ] as const
 
@@ -32,6 +35,7 @@ export default function Dashboard({ settings }: { settings: Settings }) {
     const intervals = settings.admin.intervalsMs
     const invalidate = (key: string) => client.invalidateQueries({ queryKey: [key] })
     const online = useEvents((event) => {
+        if (event === "banners" || event === "ready") void invalidate("banners")
         if (["settings", "results", "voting", "ready"].includes(event)) void invalidate("settings")
         if (["votes", "teams", "ready"].includes(event) && (auto || tab !== 0 || event === "teams"))
             void invalidate("overview")
@@ -89,7 +93,7 @@ export default function Dashboard({ settings }: { settings: Settings }) {
             [&_input:not([type=checkbox])]:min-w-0 [&_input:not([type=checkbox])]:rounded-xl [&_input:not([type=checkbox])]:border [&_input:not([type=checkbox])]:border-slate-200 [&_input:not([type=checkbox])]:p-2.5"
             >
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Панель администратора</h1>
-                <nav className="my-5 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 sm:grid-cols-3 lg:grid-cols-6">
+                <nav className="my-5 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 sm:grid-cols-4 lg:grid-cols-7">
                     {tabs.map(([title, Icon], i) => (
                         <button
                             key={title}

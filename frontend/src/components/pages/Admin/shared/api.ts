@@ -13,6 +13,7 @@ export async function read<
         throw new Error("Сессия истекла")
     }
     if (!response.ok) {
+        if (response.status === 413) throw new Error("Сервер отклонил файл из-за размера. Уменьшите изображение.")
         const message = await response.text()
         throw new Error(
             response.status === 409 || (response.status === 400 && !message.startsWith("{"))

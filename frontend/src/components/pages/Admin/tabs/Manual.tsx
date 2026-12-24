@@ -148,7 +148,7 @@ export default function Manual() {
         if (valid) setConfirm(true)
     }
     return (
-        <Panel className="mx-auto max-w-[620px]">
+        <Panel className="mx-auto max-w-155">
             <form onSubmit={check} className="grid gap-4 text-sm">
                 <h2>Ручное голосование</h2>
                 <div className="flex flex-wrap gap-2">

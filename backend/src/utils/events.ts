@@ -1,7 +1,7 @@
 import { streamSSE } from "hono/streaming"
 import type { Context } from "hono"
 
-type Change = "votes" | "teams" | "voting" | "results" | "logs" | "settings"
+type Change = "votes" | "teams" | "voting" | "results" | "logs" | "settings" | "banners"
 const listeners = new Set<(change: Change) => void>()
 
 export function publish(change: Change) {

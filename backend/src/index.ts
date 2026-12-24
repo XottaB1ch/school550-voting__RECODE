@@ -9,7 +9,8 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535.")
 }
 
-const server = serve({ fetch: app.fetch, port }, (info) => {
+const hostname = process.env.DEV_LOOPBACK === "1" ? "127.0.0.1" : undefined
+const server = serve({ fetch: app.fetch, port, hostname }, (info) => {
     console.log(`Server is running on http://localhost:${info.port}`)
 })
 

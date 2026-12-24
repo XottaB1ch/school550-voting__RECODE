@@ -1,4 +1,5 @@
 import { Hono } from "hono"
+import { adminBanners } from "./banners.js"
 import { HTTPException } from "hono/http-exception"
 import type { HttpBindings } from "@hono/node-server"
 import { sign, verify } from "hono/jwt"
@@ -75,6 +76,7 @@ const authRouter = router
     })
 
 export const adminRouter = authRouter
+    .route("/banners", adminBanners)
     .get("/config", c => c.json({ admin: getAdminConfig(), voting: getVotingConfig(), results: getResultsConfig(), defaults }))
     .post("/config", zValidator("json", settingsSchema, validationHook), async c => {
         const { admin, voting } = c.req.valid("json")
