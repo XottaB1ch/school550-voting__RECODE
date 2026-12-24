@@ -5,6 +5,9 @@ import { sign, verify } from "hono/jwt"
 import { zValidator } from "@hono/zod-validator"
 import { z } from "zod"
 import bcrypt from "bcryptjs"
+import { defaults, resultsSchema, settingsSchema, getResultsConfig, saveResults, manualSchema } from "../utils/settings.js"
+import { publish } from "../utils/events.js"
+import { setAdminConfig } from "../utils/config.js"
 
 import { prisma } from "../db/prisma.js"
 import { getAdminConfig, getVotingConfig, setVotingConfig } from "../utils/config.ts"
@@ -50,7 +53,7 @@ const authRouter = router
         }
 
         const token = await sign(session, jwtSecret)
-        return c.json({ token })
+        return c.json({ token, expiresAt: session.exp * 1000 })
     })
 
     .use("/*", async (c, next) => {
@@ -66,10 +69,101 @@ const authRouter = router
             throw new HTTPException(401, { message: "Unauthorized" })
         }
 
+        c.header("Cache-Control", "no-store")
         await next()
     })
 
 export const adminRouter = authRouter
+    .get("/config", c => c.json({ admin: getAdminConfig(), voting: getVotingConfig(), results: getResultsConfig(), defaults }))
+    .post("/config", zValidator("json", settingsSchema, validationHook), async c => {
+        const { admin, voting } = c.req.valid("json")
+        const ids = [...new Set([...voting.teams.phase1_teams_ids, ...voting.teams.phase2_teams_ids])]
+        const found = await prisma.team.count({ where: { teamId: { in: ids } } })
+        if (found !== ids.length || voting.requiredTeamsCount > found)
+            throw new HTTPException(400, { message: "Проверьте ID команд и количество номеров" })
+        setAdminConfig(admin)
+        setVotingConfig(voting)
+        publish("settings")
+        return c.json({ ok: true })
+    })
+    .post("/results", zValidator("json", resultsSchema, validationHook), c => {
+        saveResults(c.req.valid("json"))
+        publish("results")
+        return c.json({ ok: true })
+    })
+    .get("/overview", async c => {
+        const [total, voted, teams] = await prisma.$transaction([
+            prisma.student.count({ where: { is_shown: true } }),
+            prisma.student.count({ where: { is_shown: true, is_voted: true } }),
+            prisma.team.findMany({ orderBy: { teamId: "asc" } })
+        ])
+        return c.json({ total, voted, teams })
+    })
+    .post("/manual", zValidator("json", manualSchema, validationHook), async c => {
+        const { studentId, teamIds, author } = c.req.valid("json")
+        const config = getVotingConfig()
+        if (teamIds.length > config.requiredTeamsCount) throw new HTTPException(400, { message: "Слишком много команд" })
+        if (studentId && !config.isActive) throw new HTTPException(409, { message: "Голосование закрыто" })
+        const ipAddress = c.env.incoming.socket.remoteAddress || "unknown"
+        await prisma.$transaction(async tx => {
+            if (studentId) {
+                const student = await tx.student.updateMany({
+                    where: { studentId, is_voted: false, is_shown: true }, data: { is_voted: true }
+                })
+                if (!student.count) throw new HTTPException(409, { message: "Ученик уже проголосовал или недоступен" })
+            }
+            const teams = await tx.team.updateMany({
+                where: { teamId: { in: teamIds }, is_shown: true }, data: { votesCount: { increment: 1 } }
+            })
+            if (teams.count !== teamIds.length) throw new HTTPException(409, { message: "Список команд изменился" })
+            await tx.log.create({ data: {
+                ipAddress, votedStudentId: studentId ?? null, manualVoterName: author ?? null, viaAdmin: true,
+                chosenTeams: { connect: teamIds.map(teamId => ({ teamId })) }
+            } })
+        })
+        publish("votes")
+        return c.json({ ok: true })
+    })
+    .post("/votes/reset", zValidator("json", z.object({ confirm: z.literal(true) }), validationHook), async c => {
+        await prisma.$transaction([
+            prisma.student.updateMany({ data: { is_voted: false } }),
+            prisma.team.updateMany({ data: { votesCount: 0 } }),
+            prisma.log.updateMany({ where: { cancelledAt: null }, data: { cancelledAt: new Date() } })
+        ])
+        publish("votes")
+        return c.json({ ok: true })
+    })
+    .post("/logs/cancel", zValidator("json", z.object({ logId: z.int().positive() }), validationHook), async c => {
+        const { logId } = c.req.valid("json")
+        await prisma.$transaction(async tx => {
+            const claimed = await tx.log.updateMany({
+                where: { logId, cancelledAt: null }, data: { cancelledAt: new Date() }
+            })
+            if (!claimed.count) throw new HTTPException(409, { message: "Голос уже отменён или запись удалена" })
+            const log = await tx.log.findUniqueOrThrow({
+                where: { logId }, select: { votedStudentId: true, chosenTeams: { select: { teamId: true } } }
+            })
+            if (log.votedStudentId !== null) {
+                const student = await tx.student.updateMany({
+                    where: { studentId: log.votedStudentId, is_voted: true }, data: { is_voted: false }
+                })
+                if (!student.count) throw new HTTPException(409, { message: "Ученик не отмечен как проголосовавший" })
+            }
+            const ids = log.chosenTeams.map(t => t.teamId)
+            const teams = await tx.team.updateMany({
+                where: { teamId: { in: ids }, votesCount: { gt: 0 } }, data: { votesCount: { decrement: 1 } }
+            })
+            if (!ids.length || teams.count !== ids.length)
+                throw new HTTPException(409, { message: "Данные журнала не совпадают со счётчиками команд" })
+        })
+        publish("votes")
+        return c.json({ ok: true })
+    })
+    .post("/logs/clear", zValidator("json", z.object({ confirm: z.literal(true) }), validationHook), async c => {
+        const { count } = await prisma.log.deleteMany()
+        publish("logs")
+        return c.json({ count })
+    })
     .get("/logs", zValidator("query", AdminLogsQuerySchema, validationHook), async (c) => {
         const { limit, offset } = c.req.valid("query")
 
@@ -79,8 +173,9 @@ export const adminRouter = authRouter
                 skip: offset,
                 orderBy: [{ createdAt: "desc" }, { logId: "desc" }],
                 include: {
+                    votedStudent: { select: { primaryName: true, secondaryName: true, familyName: true, studentClass: true } },
                     chosenTeams: {
-                        select: { teamId: true, teamName: true }
+                        select: { teamId: true, teamName: true, teamClass: true }
                     }
                 }
             }),
@@ -92,6 +187,7 @@ export const adminRouter = authRouter
     .post("/voting/:action", zValidator("param", AdminVotingParamSchema, validationHook), (c) => {
         const { action } = c.req.valid("param")
         const updated = setVotingConfig({ isActive: action === "enable" })
+        publish("voting")
         return c.json({ ok: true, isActive: updated.isActive })
     })
     .post("/team/:action/:target", zValidator("param", AdminTeamsParamsSchema, validationHook), async (c) => {
@@ -109,11 +205,16 @@ export const adminRouter = authRouter
             const configKey = target === "phase1" ? "phase1_teams_ids" : "phase2_teams_ids"
             const teamIdsRaw = votingConfig.teams[configKey]
 
-            updated = await prisma.team.updateMany({
-                where: { teamId: { in: teamIdsRaw } },
-                data: { is_shown: isShown }
+            updated = await prisma.$transaction(async tx => {
+                if (isShown) await tx.team.updateMany({ where: { teamId: { notIn: teamIdsRaw } }, data: { is_shown: false } })
+                const result = await tx.team.updateMany({
+                    where: { teamId: { in: teamIdsRaw } }, data: { is_shown: isShown }
+                })
+                if (isShown && !result.count) throw new HTTPException(409, { message: "Нет команд для этого этапа" })
+                return result
             })
         }
 
+        publish("teams")
         return c.json({ ok: true, action, target, updatedCount: updated.count })
     })

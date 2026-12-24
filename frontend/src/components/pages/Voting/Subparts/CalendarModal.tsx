@@ -18,6 +18,7 @@ export function CalendarModal({
     onSelectDate,
 }: CalendarModalProps) {
     const [month, setMonth] = React.useState<Date>(selectedDate || new Date(Math.max(minYear, 2008), 0))
+    const maxDate = new Date(new Date().getFullYear() + 1, 11, 31)
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -34,8 +35,8 @@ export function CalendarModal({
                     locale={ru}
                     captionLayout="dropdown"
                     startMonth={new Date(minYear, 0)}
-                    endMonth={new Date(new Date().getFullYear(), 11)}
-                    disabled={(date) => date > new Date()}
+                    endMonth={maxDate}
+                    disabled={{ after: maxDate }}
                     className="rounded-md border"
                     classNames={{ dropdowns: "flex items-center justify-center gap-2" }}
                     formatters={{

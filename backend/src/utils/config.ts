@@ -7,7 +7,7 @@ import { ServerConfigError } from "./voting_errors.ts"
 // Live-геттер с кэшем по mtimeMs
 //==========================================
 
-function createLiveConfig<T>(filename: string, validate: (value: unknown) => value is T): () => T {
+export function createLiveConfig<T>(filename: string, validate: (value: unknown) => value is T): () => T {
     const filePath = path.join(process.cwd(), "configs", filename)
 
     let cachedData: T | null = null
@@ -126,7 +126,7 @@ function deepMerge<T>(base: T, patch: DeepPartial<T>): T {
 // Атомарная запись
 //==========================================
 
-function writeConfigAtomic<T>(filename: string, value: T): void {
+export function writeConfigAtomic<T>(filename: string, value: T): void {
     const filePath = path.join(process.cwd(), "configs", filename)
     const tmpPath = `${filePath}.tmp`
 

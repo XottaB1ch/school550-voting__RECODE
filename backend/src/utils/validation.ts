@@ -1,9 +1,9 @@
-import type { zValidator } from "@hono/zod-validator"
+﻿import type { zValidator } from "@hono/zod-validator"
 import { z } from "zod"
 
 type ValidationHook = NonNullable<Parameters<typeof zValidator>[2]>
 
-export const validationHook: ValidationHook = (result, c) => {
+export const validationHook = ((result, c) => {
     if (!result.success) {
         const zodError = result.error as Parameters<typeof z.flattenError>[0]
         return c.json(
@@ -14,4 +14,4 @@ export const validationHook: ValidationHook = (result, c) => {
             }, 400
         )
     }
-}
+}) satisfies ValidationHook

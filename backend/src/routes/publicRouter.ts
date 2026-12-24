@@ -5,6 +5,8 @@ import { z } from "zod"
 
 import { prisma } from "../db/prisma.js"
 import { getVotingConfig } from "../utils/config.ts"
+import { getResultsConfig } from "../utils/settings.js"
+import { events, publish } from "../utils/events.js"
 import { validationHook } from "../utils/validation.ts"
 import {
     VotingInactiveError,
@@ -14,6 +16,8 @@ import {
     AlreadyVotedError,
     VoteTeamNotFoundError
 } from "../utils/voting_errors.ts"
+
+const russianOrder = new Intl.Collator("ru", { numeric: true, sensitivity: "base" })
 
 const VoteRequestSchema = z.object({
     studentId: z.number().int(),
@@ -25,8 +29,19 @@ const VoteRequestSchema = z.object({
 })
 
 export const publicRouter = new Hono<{ Bindings: HttpBindings }>()
+    .get("/events", events)
+    .get("/results", async c => {
+        c.header("Cache-Control", "no-store")
+        const settings = getResultsConfig()
+        const teams = settings.visible ? await prisma.team.findMany({
+            where: { is_shown: true }, orderBy: { teamId: "asc" },
+            select: { teamId: true, teamName: true, teamClass: true, votesCount: true }
+        }) : []
+        return c.json({ settings, teams })
+    })
     .get("/config", (c) => {
-        return c.json(getVotingConfig())
+        const { isActive, requiredTeamsCount } = getVotingConfig()
+        return c.json({ isActive, requiredTeamsCount })
     })
     .get("/calendar", async (c) => {
         // YYYY-MM-DD strings sort chronologically.
@@ -48,7 +63,18 @@ export const publicRouter = new Hono<{ Bindings: HttpBindings }>()
                 studentClass: true
             }
         })
-        return c.json(students)
+        const sorted = students.map(student => ({
+            student,
+            classKey: student.studentClass.replace(/[\s.«»"-]/g, "")
+        })).sort((a, b) =>
+            Number(!/^\d/.test(a.classKey)) - Number(!/^\d/.test(b.classKey)) ||
+            russianOrder.compare(a.classKey, b.classKey) ||
+            russianOrder.compare(a.student.familyName, b.student.familyName) ||
+            russianOrder.compare(a.student.primaryName, b.student.primaryName) ||
+            russianOrder.compare(a.student.secondaryName, b.student.secondaryName) ||
+            a.student.studentId - b.student.studentId
+        )
+        return c.json(sorted.map(({ student }) => student))
     })
     .get("/teams", async (c) => {
         const teams = await prisma.team.findMany({
@@ -60,7 +86,7 @@ export const publicRouter = new Hono<{ Bindings: HttpBindings }>()
                 votesCount: true
             }
         })
-        return c.json(teams)
+        return c.json(getResultsConfig().visible ? teams : teams.map(team => ({ ...team, votesCount: 0 })))
     })
     .post("/vote", zValidator("json", VoteRequestSchema, validationHook), async (c) => {
         const votingConfig = getVotingConfig()
@@ -95,6 +121,7 @@ export const publicRouter = new Hono<{ Bindings: HttpBindings }>()
             })
 
             await tx.log.create({
+                select: { logId: true },
                 data: {
                     votedStudentId: studentId,
                     chosenTeams: { connect: teamIds.map((id) => ({ teamId: id })) },
@@ -103,5 +130,6 @@ export const publicRouter = new Hono<{ Bindings: HttpBindings }>()
             })
         })
 
+        publish("votes")
         return c.json({ ok: true, message: "Vote processed successfully" }, 200)
     })

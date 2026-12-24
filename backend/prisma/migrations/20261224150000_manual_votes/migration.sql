@@ -1,0 +1,4 @@
+ALTER TABLE `Log`
+  MODIFY `votedStudentId` INTEGER NULL,
+  ADD COLUMN `manualVoterName` VARCHAR(191) NULL,
+  ADD COLUMN `viaAdmin` BOOLEAN NOT NULL DEFAULT false;

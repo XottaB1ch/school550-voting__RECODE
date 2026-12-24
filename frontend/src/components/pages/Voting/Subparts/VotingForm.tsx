@@ -12,6 +12,7 @@ import Fuse from "fuse.js"
 import { getRightPluralWordForm } from "@/utils/wordle"
 import { CalendarModal } from "@/components/pages/Voting/Subparts/CalendarModal"
 import { publicApi } from "@/api/client"
+import { useEvents } from "@/api/useEvents"
 
 import type { TEAM } from "@/types/team"
 import { type STUDENT, STUDENT_EMPTY } from "@/types/student"
@@ -39,11 +40,22 @@ export function VotingForm() {
     const { setCurrentState } = useVotingContext()
     const [studentsList, setStudentsList] = useState<STUDENT[]>([])
     const [teamsList, setTeamsList] = useState<TEAM[]>([])
+    const [selectedTeamIds, setSelectedTeamIds] = useState<number[]>([])
     const [requiredTeamsCount, setRequiredTeamsCount] = useState<number>(0)
     const [loadError, setLoadError] = useState("")
     const [submitError, setSubmitError] = useState("")
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [birthDate, setBirthDate] = useState<Date | undefined>(undefined)
+    const online = useEvents(event => {
+        if (!isSubmitting && ["teams", "settings", "voting", "ready"].includes(event)) {
+            setAttempt(value => value + 1)
+        }
+    })
+    useEffect(() => {
+        if (online || isSubmitting) return
+        const timer = setInterval(() => setAttempt(value => value + 1), 30000)
+        return () => clearInterval(timer)
+    }, [online, isSubmitting])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -77,6 +89,8 @@ export function VotingForm() {
                 setRequiredTeamsCount(config.requiredTeamsCount)
                 setStudentsList(studentsData)
                 setTeamsList(teamsData)
+                setSelectedTeamIds(ids => ids.filter(id => teamsData.some(team => team.teamId === id)).slice(0, config.requiredTeamsCount))
+                setLoadError("")
             } catch (error) {
                 if (disposed) return
                 console.error(signal.aborted ? "LOAD_TIMEOUT" : "LOAD_FAILED", error)
@@ -146,6 +160,7 @@ export function VotingForm() {
                 getFn: formatStudentFIO
             }],
             useExtendedSearch: true,
+            shouldSort: false,
             ignoreLocation: true,
             threshold: 0
         })
@@ -158,7 +173,6 @@ export function VotingForm() {
 
     //Selected data.
     const [selectedStudent, setSelectedStudent] = useState<STUDENT>(STUDENT_EMPTY)
-    const [selectedTeamIds, setSelectedTeamIds] = useState<number[]>([])
     const isStudentSelected = selectedStudent.studentId !== STUDENT_EMPTY.studentId
 
     // Selection handlers.
