@@ -37,8 +37,11 @@ model Log {
   ipAddress String
   createdAt DateTime @default(now())
 
-  votedStudentId Int
-  votedStudent   Student @relation(fields: [votedStudentId], references: [studentId])
+  votedStudentId Int?
+  votedStudent   Student? @relation(fields: [votedStudentId], references: [studentId], onDelete: Restrict)
+  manualVoterName String?
+  viaAdmin Boolean @default(false)
+  cancelledAt DateTime?
 
   chosenTeams Team[]
 }

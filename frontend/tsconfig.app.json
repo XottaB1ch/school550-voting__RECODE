@@ -4,14 +4,16 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 
     "ignoreDeprecations": "6.0",
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "hono/client": ["../backend/node_modules/hono/dist/client/index.d.ts"],
+      "hono": ["../backend/node_modules/hono"],
+      "hono/*": ["../backend/node_modules/hono/*"]
     },
 
     "moduleResolution": "bundler",

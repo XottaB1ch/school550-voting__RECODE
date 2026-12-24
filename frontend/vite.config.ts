@@ -23,7 +23,13 @@ export default defineConfig(({ mode }) => {
     },
     server: {
         open: isDev ? 'http://lvh.me:5173' : true,
-        host: isDev,
+        host: '127.0.0.1',
+        proxy: isDev ? {
+            '/api/': {
+                target: 'http://127.0.0.1:3000',
+                rewrite: path => path.slice(4),
+            },
+        } : undefined,
         port: 5173,
         strictPort: true,
         allowedHosts: isDev ? ['lvh.me', '.lvh.me'] : [],

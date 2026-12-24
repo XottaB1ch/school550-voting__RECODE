@@ -34,7 +34,7 @@ export function VotingEnd() {
                 >
                     {isSuccess ? <CheckCircle className="w-10 h-10" /> : <XCircle className="w-10 h-10" />}
                     <p className="text-lg md:text-xl leading-relaxed max-h-none">
-                        {isSuccess ? "Ваш голос успешно записан!" : "Произошла непредвиденная ошибка. Попробуйте ещё раз."}
+                        {isSuccess ? "Ваш голос успешно записан!" : "Не удалось подтвердить запись голоса. Попробуйте ещё раз."}
                     </p>
                 </div>
                 <Button 
@@ -42,7 +42,7 @@ export function VotingEnd() {
                     text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
                     onClick={onButtonClick}
                 >
-                    {isSuccess !== undefined ? ("Посмотреть результаты") : ("Попробовать еще раз")}
+                    {isSuccess ? "Посмотреть результаты" : "Попробовать еще раз"}
                 </Button>
             </CardContent>
         </Card>

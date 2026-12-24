@@ -8,20 +8,17 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { DropdownProps } from "react-day-picker"
 
-interface CalendarModalProps {
-    open: boolean
-    onOpenChange: (open: boolean) => void
-    selectedDate: Date | undefined
-    onSelectDate: (date: Date | undefined) => void
-}
+import type { CalendarModalProps } from "@/types/calendar"
 
 export function CalendarModal({
+    minYear,
     open,
     onOpenChange,
     selectedDate,
     onSelectDate,
 }: CalendarModalProps) {
-    const [month, setMonth] = React.useState<Date>(selectedDate || new Date(2008, 0))
+    const [month, setMonth] = React.useState<Date>(selectedDate || new Date(Math.max(minYear, 2008), 0))
+    const maxDate = new Date(new Date().getFullYear() + 1, 11, 31)
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -37,9 +34,9 @@ export function CalendarModal({
                     onSelect={onSelectDate}
                     locale={ru}
                     captionLayout="dropdown"
-                    startMonth={new Date(1950, 0)}
-                    endMonth={new Date(2020, 11)}
-                    disabled={(date) => date > new Date()}
+                    startMonth={new Date(minYear, 0)}
+                    endMonth={maxDate}
+                    disabled={{ after: maxDate }}
                     className="rounded-md border"
                     classNames={{ dropdowns: "flex items-center justify-center gap-2" }}
                     formatters={{

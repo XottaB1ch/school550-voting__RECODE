@@ -1,13 +1,10 @@
-export type TEAM = {
-    teamId: number
-    teamName: string
-    teamClass: string
-    votesCount: string
-}
+import type { TeamItem } from "./api"
+
+export type TEAM = TeamItem
 
 export const TEAM_EMPTY: TEAM = {
     teamId: -1,
     teamName: "",
     teamClass: "",
-    votesCount: ""
+    votesCount: 0
 }

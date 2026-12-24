@@ -1,0 +1,14 @@
+export type ErrorCode =
+    | "VALIDATION_FAILED"
+    | "STUDENT_NOT_FOUND"
+    | "ALREADY_VOTED"
+    | "INVALID_PASSWORD"
+    | "INVALID_ADMIN_PASSWORD"
+    | "TEAMS_NOT_FOUND"
+    | "VOTING_INACTIVE"
+    | "INVALID_TEAMS_COUNT"
+    | "SERVER_CONFIG_ERROR"
+    | "INTERNAL_ERROR"
+
+export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 500
+
