@@ -12,7 +12,7 @@ import Controls from "./tabs/Controls"
 import ResultsSettings from "./tabs/ResultsSettings"
 import Configs from "./tabs/Configs"
 import Banners from "./tabs/Banners"
-import { Images } from "lucide-react"
+import { Images, LogOut } from "lucide-react"
 
 const tabs = [
     ["Обзор", LayoutDashboard, Overview],
@@ -24,7 +24,7 @@ const tabs = [
     ["Конфиги", Braces, Configs],
 ] as const
 
-export default function Dashboard({ settings }: { settings: Settings }) {
+export default function Dashboard({ settings, onLogout }: { settings: Settings, onLogout: () => void }) {
     const [tab, setTab] = useState(0)
     const [message, setMessage] = useState("")
     const [busy, setBusy] = useState(false)
@@ -92,7 +92,12 @@ export default function Dashboard({ settings }: { settings: Settings }) {
             [&_select]:min-w-0 [&_select]:rounded-xl [&_select]:border [&_select]:border-slate-200 [&_select]:bg-white [&_select]:p-2.5
             [&_input:not([type=checkbox])]:min-w-0 [&_input:not([type=checkbox])]:rounded-xl [&_input:not([type=checkbox])]:border [&_input:not([type=checkbox])]:border-slate-200 [&_input:not([type=checkbox])]:p-2.5"
             >
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Панель администратора</h1>
+                <div className="flex items-center justify-between gap-2">
+                    <h1 className="min-w-0 text-xl font-bold tracking-tight sm:text-3xl">Панель администратора</h1>
+                    <Action className="shrink-0" onClick={onLogout} aria-label="Выйти" title="Выйти">
+                        <LogOut aria-hidden /><span className="hidden sm:inline">Выйти</span>
+                    </Action>
+                </div>
                 <nav className="my-5 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 sm:grid-cols-4 lg:grid-cols-7">
                     {tabs.map(([title, Icon], i) => (
                         <button

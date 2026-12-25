@@ -121,8 +121,7 @@ export default function Manual() {
         setIds(ids)
         setConfirm(false)
     }
-    const blocked =
-        studentMode && !settings.voting.isActive ? "Голосование закрыто" : !max ? "Нет активных команд" : ""
+    const blocked = !max ? "Нет доступных команд" : ""
     const valid =
         !blocked &&
         ids.length > 0 &&
@@ -151,6 +150,7 @@ export default function Manual() {
         <Panel className="mx-auto max-w-155">
             <form onSubmit={check} className="grid gap-4 text-sm">
                 <h2>Ручное голосование</h2>
+                {!settings.voting.isActive && <small>Голосование для участников закрыто. Ручной голос будет учтён.</small>}
                 <div className="flex flex-wrap gap-2">
                     {["За ученика", "От имени администратора"].map((label, i) => (
                         <Action
@@ -197,7 +197,6 @@ export default function Manual() {
                 )}
                 {excludeOwn && overview.teams.some(t => t.is_shown && sameClass(student.studentClass, t.teamClass)) &&
                     <small>Свой класс исключён из списка команд.</small>}
-                <strong>{blocked || (max === 1 ? "Выберите одну команду" : "Команды · от 1 до " + max)}</strong>
                 {!blocked &&
                     Array.from({ length: max }, (_, i) => (
                         <label className="grid gap-2" key={i}>

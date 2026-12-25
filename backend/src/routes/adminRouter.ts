@@ -111,7 +111,6 @@ export const adminRouter = authRouter
         const { studentId, teamIds, author } = c.req.valid("json")
         const config = getVotingConfig()
         if (teamIds.length > config.requiredTeamsCount) throw new HTTPException(400, { message: "Слишком много команд" })
-        if (studentId && !config.isActive) throw new HTTPException(409, { message: "Голосование закрыто" })
         const ipAddress = c.env.incoming.socket.remoteAddress || "unknown"
         await prisma.$transaction(async tx => {
             if (studentId) {

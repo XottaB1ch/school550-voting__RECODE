@@ -6,7 +6,7 @@ import { Action } from "./shared/ui"
 
 const Dashboard = lazy(() => import("./Dashboard"))
 
-function Session() {
+function Session({ onLogout }: { onLogout: () => void }) {
     const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings })
     if (!settings.data)
         return (
@@ -23,7 +23,7 @@ function Session() {
         )
     return (
         <Suspense fallback="Загрузка панели…">
-            <Dashboard settings={settings.data} />
+            <Dashboard settings={settings.data} onLogout={onLogout} />
         </Suspense>
     )
 }
@@ -37,19 +37,30 @@ export default function AdminPageMain() {
     )
     const [error, setError] = useState("")
     const [busy, setBusy] = useState(false)
-    const expire = useCallback(() => {
+    const logout = useCallback(() => {
         localStorage.removeItem("admin_token")
         localStorage.removeItem("admin_expires")
         client.clear()
         setExpires(0)
-        setError("Сессия завершена. Войдите снова.")
+        setError("")
     }, [client])
+    const expire = useCallback(() => {
+        logout()
+        setError("Сессия завершена. Войдите снова.")
+    }, [logout])
 
     useEffect(() => {
         document.title = "XTB Admin panel v2"
         window.addEventListener("admin-expired", expire)
-        return () => window.removeEventListener("admin-expired", expire)
-    }, [expire])
+        function syncLogout(event: StorageEvent) {
+            if ((event.key === "admin_token" || event.key === null) && !localStorage.getItem("admin_token")) logout()
+        }
+        window.addEventListener("storage", syncLogout)
+        return () => {
+            window.removeEventListener("admin-expired", expire)
+            window.removeEventListener("storage", syncLogout)
+        }
+    }, [expire, logout])
     useEffect(() => {
         if (!expires) return
         let timer: number
@@ -117,7 +128,7 @@ export default function AdminPageMain() {
         )
     return (
         <QueryClientProvider client={client}>
-            <Session />
+            <Session onLogout={logout} />
         </QueryClientProvider>
     )
 }
