@@ -1,8 +1,8 @@
 import type { TeamItem } from "./api"
 
-export type TEAM = TeamItem
+export type Team = TeamItem
 
-export const TEAM_EMPTY: TEAM = {
+export const TEAM_EMPTY: Team = {
     teamId: -1,
     teamName: "",
     teamClass: "",

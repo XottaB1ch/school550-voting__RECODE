@@ -1,22 +1,24 @@
-$ErrorActionPreference='Stop';$x="$env:ProgramFiles/Git/usr/bin/ssh.exe";$n=(Get-Command node.exe).Source;$b="$PSScriptRoot/backend";$f="$PSScriptRoot/frontend"
+$ErrorActionPreference='Stop'
+$root=[IO.Path]::GetFullPath("$PSScriptRoot/..")
+$x="$env:SystemRoot\System32\OpenSSH\ssh.exe";$n=(Get-Command node.exe).Source;$b="$root/backend";$f="$root/frontend"
 $jobs=[Collections.Generic.List[Diagnostics.Process]]::new()
 function Test-DevPort($port){$c=[Net.Sockets.TcpClient]::new();try{return $c.ConnectAsync('127.0.0.1',$port).Wait(200)-and$c.Connected}catch{return $false}finally{$c.Dispose()}}
 function Assert-DevRunning{foreach($p in $jobs){if($p.HasExited){throw "Process $($p.Id) stopped (exit $($p.ExitCode))"}}}
 function Start-DevService($exe,$cmd,$dir,$port,$vars=@{}){
 $i=[Diagnostics.ProcessStartInfo]::new($exe,$cmd);$i.UseShellExecute=$false;$i.WorkingDirectory=$dir
 foreach($k in $vars.Keys){$i.EnvironmentVariables[$k]=$vars[$k]}
-$jobs.Add([Diagnostics.Process]::Start($i));$i.EnvironmentVariables.Remove('DEV_SSH_PASSWORD')
+$jobs.Add([Diagnostics.Process]::Start($i));$i.EnvironmentVariables.Remove('VOTING_SSH_PASSWORD')
 $end=[DateTime]::UtcNow.AddSeconds(30);do{Assert-DevRunning;if(Test-DevPort $port){return};Start-Sleep -Milliseconds 250}while([DateTime]::UtcNow-lt$end);throw "Timeout: localhost:$port"}
 foreach($file in $x,"$b/.env"){if(!(Test-Path -LiteralPath $file -PathType Leaf)){throw "Missing $file"}}
 foreach($port in 3306,3000,5173){if(Test-DevPort $port){throw "Port $port is busy"}}
 foreach($dir in $b,$f){if(!(Test-Path "$dir/node_modules")-or($dir-eq$b-and!(Test-Path "$b/node_modules/sharp"))){npm.cmd --prefix $dir ci --include=dev;if($LASTEXITCODE){throw "npm ci failed: $dir"}}}
 Write-Warning 'Live VPS database: votes and admin actions affect real data.'
-$s=Read-Host 'SSH (username@address/password)' -AsSecureString;$h="$env:TEMP/$([guid]::NewGuid()).sh"
+$s=Read-Host 'SSH (username@address/password)' -AsSecureString;$h="$env:TEMP/$([guid]::NewGuid()).cmd"
 try{
 $u,$w=[Net.NetworkCredential]::new('',$s).Password -split '/',2
 if(!$w-or$u-notmatch'^[a-z_][a-z0-9_.-]*@[a-z0-9][a-z0-9.-]*$'){throw 'Expected username@address/password'}
-[IO.File]::WriteAllText($h,"#!/bin/sh`n"+'printf "%s\n" "$DEV_SSH_PASSWORD"'+"`n")
-Start-DevService $x "-NT -oStrictHostKeyChecking=yes -oExitOnForwardFailure=yes -oConnectTimeout=12 -oServerAliveInterval=15 -oServerAliveCountMax=3 -oNumberOfPasswordPrompts=1 -oPreferredAuthentications=password -L 127.0.0.1:3306:127.0.0.1:3306 $u" $PSScriptRoot 3306 @{SSH_ASKPASS=$h.Replace('\','/');SSH_ASKPASS_REQUIRE='force';DISPLAY='dev';DEV_SSH_PASSWORD=$w}
+[IO.File]::WriteAllText($h,'@powershell.exe -NoProfile -NonInteractive -Command "[Console]::OutputEncoding=[Text.UTF8Encoding]::new();[Console]::WriteLine($env:VOTING_SSH_PASSWORD)"')
+Start-DevService $x "-NT -oStrictHostKeyChecking=yes -oExitOnForwardFailure=yes -oConnectTimeout=12 -oServerAliveInterval=15 -oServerAliveCountMax=3 -oNumberOfPasswordPrompts=1 -oPreferredAuthentications=password -L 127.0.0.1:3306:127.0.0.1:3306 $u" $root 3306 @{SSH_ASKPASS=$h;SSH_ASKPASS_REQUIRE='force';DISPLAY='dev';VOTING_SSH_PASSWORD=$w}
 $w=$null;Push-Location -LiteralPath $b
 try{
 npm.cmd run prisma:generate;if($LASTEXITCODE){throw 'Prisma generation failed'}

@@ -1,4 +1,5 @@
 import { hc } from "hono/client"
+
 import type { PublicAppType, AdminAppType } from "../../../backend/src/types/api"
 
 export const BASE_URL = import.meta.env.DEV ? "/api" : import.meta.env.VITE_API_URL || "https://api.school550-voting.ru"

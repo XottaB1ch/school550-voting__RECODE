@@ -1,0 +1,15 @@
+{
+  "tabWidth": 4,
+  "useTabs": false,
+  "printWidth": 120,
+  "semi": false,
+  "singleQuote": false,
+  "jsxSingleQuote": false,
+  "arrowParens": "always",
+  "bracketSpacing": true,
+  "trailingComma": "none",
+  "endOfLine": "lf",
+  "overrides": [
+    { "files": ["*.json", "*.jsonc", "*.yaml", "*.yml"], "options": { "tabWidth": 2 } }
+  ]
+}

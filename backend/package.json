@@ -12,7 +12,9 @@
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "prisma:migrate:dev": "prisma migrate dev",
-    "prisma:migrate:deploy": "prisma migrate deploy"
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "format": "prettier --ignore-path ../.prettierignore --write src prisma.config.ts eslint.config.js",
+    "format:check": "prettier --ignore-path ../.prettierignore --check src prisma.config.ts eslint.config.js"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
@@ -32,6 +34,7 @@
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
+    "prettier": "3.10.3",
     "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",

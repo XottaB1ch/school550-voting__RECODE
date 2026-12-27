@@ -1,6 +1,9 @@
-// Shared by the API and both voting forms. Keep this module browser-safe.
+// Модуль используется и на сервере, и в браузере. Не добавляйте зависимости от Node.js.
 function classKey(value: string) {
-    return value.toUpperCase().replace(/[\s.«»"–—-]/g, "").replace(/A/g, "А")
+    return value
+        .toUpperCase()
+        .replace(/[\s.«»"\u2013\u2014-]/g, "")
+        .replace(/A/g, "А")
 }
 
 export function sameClass(studentClass: string, teamClass: string) {

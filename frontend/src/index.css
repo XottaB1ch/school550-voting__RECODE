@@ -4,61 +4,64 @@
 @import "@fontsource-variable/geist";
 
 @theme {
-	--color-background: oklch(1 0 0);
-	--color-foreground: oklch(0.274 0.041 260.031);
-	--color-card: oklch(1 0 0);
-	--color-card-foreground: oklch(0.274 0.041 260.031);
-	--color-popover: oklch(1 0 0);
-	--color-popover-foreground: oklch(0.274 0.041 260.031);
-	--color-primary: oklch(0.546 0.245 262.881);
-	--color-primary-foreground: oklch(0.985 0.002 247.839);
-	--color-secondary: oklch(0.967 0.003 264.542);
-	--color-secondary-foreground: oklch(0.208 0.042 265.755);
-	--color-muted: oklch(0.967 0.003 264.542);
-	--color-muted-foreground: oklch(0.554 0.046 257.417);
-	--color-accent: oklch(0.967 0.003 264.542);
-	--color-accent-foreground: oklch(0.208 0.042 265.755);
-	--color-destructive: oklch(0.577 0.245 27.325);
-	--color-destructive-foreground: oklch(0.577 0.245 27.325);
-	--color-border: oklch(0.922 0.004 264.542);
-	--color-input: oklch(0.922 0.004 264.542);
-	--color-ring: oklch(0.546 0.245 262.881);
-	--radius-sm: 0.25rem;
-	--radius-md: 0.375rem;
-	--radius-lg: 0.5rem;
-	--radius-xl: 0.75rem;
+    --color-background: oklch(1 0 0);
+    --color-foreground: oklch(0.274 0.041 260.031);
+    --color-card: oklch(1 0 0);
+    --color-card-foreground: oklch(0.274 0.041 260.031);
+    --color-popover: oklch(1 0 0);
+    --color-popover-foreground: oklch(0.274 0.041 260.031);
+    --color-primary: oklch(0.546 0.245 262.881);
+    --color-primary-foreground: oklch(0.985 0.002 247.839);
+    --color-secondary: oklch(0.967 0.003 264.542);
+    --color-secondary-foreground: oklch(0.208 0.042 265.755);
+    --color-muted: oklch(0.967 0.003 264.542);
+    --color-muted-foreground: oklch(0.554 0.046 257.417);
+    --color-accent: oklch(0.967 0.003 264.542);
+    --color-accent-foreground: oklch(0.208 0.042 265.755);
+    --color-destructive: oklch(0.577 0.245 27.325);
+    --color-destructive-foreground: oklch(0.577 0.245 27.325);
+    --color-border: oklch(0.922 0.004 264.542);
+    --color-input: oklch(0.922 0.004 264.542);
+    --color-ring: oklch(0.546 0.245 262.881);
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
 }
 
 @layer base {
-	* {
-		@apply border-border;
-	}
+    * {
+        @apply border-border;
+    }
 
-	html {
-		@apply min-h-full bg-linear-135 from-[#6a11cb] to-[#2575fc] bg-fixed;
-	}
+    html {
+        @apply min-h-full bg-linear-135 from-[#6a11cb] to-[#2575fc] bg-fixed;
+    }
 
-	body {
-		@apply m-0 box-border flex min-h-dvh flex-col items-center justify-center p-4 antialiased wrap-break-word break-normal;
-		font-family: system-ui, -apple-system, sans-serif;
-	}
+    body {
+        @apply m-0 box-border flex min-h-dvh flex-col items-center justify-center p-4 break-normal wrap-break-word antialiased;
+        font-family:
+            system-ui,
+            -apple-system,
+            sans-serif;
+    }
 }
 
 @utility custom-scrollbar {
-	&::-webkit-scrollbar {
-		width: 10px;
-	}
-	&::-webkit-scrollbar-track {
-		background: transparent;
-		margin-block: 6px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background-color: #cbd5e1;
-		border-radius: 9999px;
-		border: 3px solid transparent;
-		background-clip: content-box;
-	}
-	&::-webkit-scrollbar-thumb:hover {
-		background-color: #94a3b8;
-	}
+    &::-webkit-scrollbar {
+        width: 10px;
+    }
+    &::-webkit-scrollbar-track {
+        background: transparent;
+        margin-block: 6px;
+    }
+    &::-webkit-scrollbar-thumb {
+        background-color: #cbd5e1;
+        border-radius: 9999px;
+        border: 3px solid transparent;
+        background-clip: content-box;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+        background-color: #94a3b8;
+    }
 }

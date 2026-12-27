@@ -8,17 +8,24 @@ import { bodyLimit } from "hono/body-limit"
 import { zValidator } from "@hono/zod-validator"
 import sharp from "sharp"
 import { z } from "zod"
-import { getVotingConfig } from "../utils/config.js"
-import { publish } from "../utils/events.js"
-import { validationHook } from "../utils/validation.js"
 
-// Keep uploads outside the backend directory replaced by deploy.ps1.
+import { getVotingConfig } from "../utils/config.ts"
+import { publish } from "../utils/events.ts"
+import { validationHook } from "../utils/validation.ts"
+
+// Храним баннеры вне каталога, который заменяет deploy_windows_ps.ps1.
 const dir = resolve(process.env.BANNER_DIR || "../voting-banners")
 const manifest = join(dir, "index.json")
 const options = z.object({ enabled: z.boolean(), seconds: z.int().min(1).max(3600) })
+const maxImageBytes = 5 * 1024 * 1024
+const uploadSchema = z.object({ image: z.file().max(maxImageBytes) })
+const removeSchema = z.object({ id: z.uuid() })
+const settingsSchema = options.partial()
 const schema = options.extend({ ids: z.array(z.uuid()).max(20) })
 type Playlist = z.infer<typeof schema>
-const file = (id: string) => join(dir, id + ".webp")
+function file(id: string) {
+    return join(dir, id + ".webp")
+}
 
 function load(): Playlist {
     if (!existsSync(manifest)) return { enabled: false, seconds: 10, ids: [] }
@@ -40,34 +47,45 @@ function visible() {
 async function image(id: string, list: Playlist) {
     if (!list.ids.includes(id)) throw new HTTPException(404)
     return new Response(new Uint8Array(await readFile(file(id))), {
-        headers: { "Content-Type": "image/webp", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" }
+        headers: {
+            "Content-Type": "image/webp",
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff"
+        }
     })
 }
 export const publicBanners = new Hono()
-    .get("/", c => {
+    .get("/", (c) => {
         c.header("Cache-Control", "no-store")
         return c.json(visible())
     })
-    .get("/:id", c => image(c.req.param("id"), visible()))
+    .get("/:id", (c) => image(c.req.param("id"), visible()))
 
 export const adminBanners = new Hono()
-    .get("/", c => c.json(load()))
-    .get("/:id", c => image(c.req.param("id"), load()))
-    .post("/settings", zValidator("json", options.partial(), validationHook), c => {
+    .get("/", (c) => c.json(load()))
+    .get("/:id", (c) => image(c.req.param("id"), load()))
+    .post("/settings", zValidator("json", settingsSchema, validationHook), (c) => {
         save({ ...load(), ...c.req.valid("json") })
         return c.json({ ok: true })
     })
-    .post("/upload", bodyLimit({ maxSize: 5 * 1024 * 1024 + 16384 }),
-        zValidator("form", z.object({ image: z.file().max(5 * 1024 * 1024) }), validationHook), async c => {
+    .post(
+        "/upload",
+        bodyLimit({ maxSize: maxImageBytes + 16384 }),
+        zValidator("form", uploadSchema, validationHook),
+        async (c) => {
             const input = c.req.valid("form").image
             let data: Buffer
             try {
                 const picture = sharp(await input.arrayBuffer(), { limitInputPixels: 25000000 })
                 const meta = await picture.metadata()
-                if (!["jpeg", "png", "webp"].includes(meta.format) || (meta.pages ?? 1) > 1)
+                if (!["jpeg", "png", "webp"].includes(meta.format) || (meta.pages ?? 1) > 1) {
                     throw new Error("Unsupported format")
-                data = await picture.rotate().resize(1920, 1200, { fit: "inside", withoutEnlargement: true })
-                    .webp({ quality: 88 }).toBuffer()
+                }
+                data = await picture
+                    .rotate()
+                    .resize(1920, 1200, { fit: "inside", withoutEnlargement: true })
+                    .webp({ quality: 88 })
+                    .toBuffer()
             } catch {
                 throw new HTTPException(400, { message: "Нужен статичный JPG, PNG или WebP до 25 Мп." })
             }
@@ -83,12 +101,13 @@ export const adminBanners = new Hono()
                 throw error
             }
             return c.json({ id })
-        })
-    .post("/remove", zValidator("json", z.object({ id: z.uuid() }), validationHook), c => {
+        }
+    )
+    .post("/remove", zValidator("json", removeSchema, validationHook), (c) => {
         const { id } = c.req.valid("json")
         const list = load()
         if (!list.ids.includes(id)) throw new HTTPException(409, { message: "Баннер уже удалён." })
-        save({ ...list, ids: list.ids.filter(item => item !== id) })
+        save({ ...list, ids: list.ids.filter((item) => item !== id) })
         rmSync(file(id), { force: true })
         return c.json({ ok: true })
     })
