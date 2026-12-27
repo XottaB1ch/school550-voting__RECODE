@@ -1,22 +1,24 @@
 import { useState } from "react"
 
-import { VotingAgreement } from "./Subparts/VotingAgreement"
-import { VotingForm } from "./Subparts/VotingForm"
-import { VotingEnd } from "./Subparts/VotingEnd"
-import { VotingDisabled } from "./Subparts/VotingDisabled"
-
-import { getCookieByName } from "@/utils/cookies_pack"
 import { VotingContext } from "@/components/contexts/votingContext"
-import type { POSSIBLE_STATES } from "@/types/possible_site_states"
 
-export default function VotingPageMain(){
-    const [currentState, setCurrentState] = useState<POSSIBLE_STATES>(() => {
-        if (getCookieByName('voting_agreement_accepted') === undefined) {return "agreement"}
+import { VotingAgreement } from "@/components/pages/Voting/Subparts/VotingAgreement"
+import { VotingForm } from "@/components/pages/Voting/Subparts/VotingForm"
+import { VotingEnd } from "@/components/pages/Voting/Subparts/VotingEnd"
+import { VotingDisabled } from "@/components/pages/Voting/Subparts/VotingDisabled"
+
+import { getCookieByName } from "@/utils/cookies"
+
+import type { VotingState } from "@/types/votingState"
+
+export default function VotingPageMain() {
+    const [currentState, setCurrentState] = useState<VotingState>(() => {
+        if (getCookieByName("voting_agreement_accepted") === undefined) return "agreement"
         return "voting"
     })
 
-    return(
-        <VotingContext.Provider value={{currentState, setCurrentState}}>
+    return (
+        <VotingContext.Provider value={{ currentState, setCurrentState }}>
             {currentState === "agreement" && <VotingAgreement />}
             {currentState === "voting" && <VotingForm />}
             {(currentState === "vote_success" || currentState === "vote_error") && <VotingEnd />}

@@ -1,0 +1,9 @@
+**/node_modules/
+**/dist/
+**/src/generated/
+**/src/components/ui/
+**/package-lock.json
+backend/configs/
+voting-banners/
+TESTS/
+docs/

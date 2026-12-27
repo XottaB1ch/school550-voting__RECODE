@@ -1,35 +1,43 @@
-﻿import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type RefObject } from "react"
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type RefObject } from "react"
+
+import { cn } from "cn"
 import * as echarts from "echarts/core"
 import { BarChart } from "echarts/charts"
 import { GraphicComponent, GridComponent, MarkLineComponent, TooltipComponent } from "echarts/components"
 import { CanvasRenderer } from "echarts/renderers"
+
 import type { TeamItem } from "@/types/api"
-import type { ResultOptions } from "@/components/results/types"
+import type { ResultOptions } from "./types"
 
 echarts.use([BarChart, GraphicComponent, GridComponent, MarkLineComponent, TooltipComponent, CanvasRenderer])
 
-interface Props {
+interface VoteChartProps {
     teams: TeamItem[]
-    options: ResultOptions & { avg?: boolean, median?: boolean, leader?: boolean, percent?: boolean }
+    options: ResultOptions & {
+        avg?: boolean
+        median?: boolean
+        leader?: boolean
+        percent?: boolean
+    }
     className?: string
     chartRef?: RefObject<echarts.ECharts | null>
 }
 
-export default function VoteChart({ teams, options, className = "h-[clamp(260px,38vh,480px)]", chartRef }: Props) {
-    const node = useRef<HTMLDivElement>(null)
-    const ref = useRef<echarts.ECharts | null>(null)
+export function VoteChart({ teams, options, className = "h-[clamp(260px,38vh,480px)]", chartRef }: VoteChartProps) {
+    const containerRef = useRef<HTMLDivElement>(null)
+    const instanceRef = useRef<echarts.ECharts | null>(null)
     const horizontal = options.orientation === "horizontal"
     useLayoutEffect(() => {
-        const instance = echarts.init(node.current!)
-        ref.current = instance
+        const instance = echarts.init(containerRef.current!)
+        instanceRef.current = instance
         return () => {
             instance.dispose()
-            ref.current = null
+            instanceRef.current = null
         }
-    }, [ref, horizontal])
+    }, [instanceRef, horizontal])
     useEffect(() => {
-        const element = node.current!,
-            chart = ref.current!
+        const element = containerRef.current!,
+            chart = instanceRef.current!
         const values = teams.map((t) => t.votesCount).sort((a, b) => a - b)
         const total = values.reduce((a, b) => a + b, 0)
         const mid = Math.floor(values.length / 2)
@@ -40,13 +48,14 @@ export default function VoteChart({ teams, options, className = "h-[clamp(260px,
                 enabled: options.median,
                 name: "Медиана",
                 value: (values[mid] + values[Math.floor((values.length - 1) / 2)]) / 2,
-                color: "#dc427a",
-            },
+                color: "#dc427a"
+            }
         ]
         function update() {
             const w = element.clientWidth,
                 h = element.clientHeight
             const size = Math.max(12, Math.round(Math.min(w / Math.max(34, teams.length * 2.7), h / 17)))
+            const linePadding = options.avg || options.median ? 22 : 0
             const stacked = w < 320 && options.avg && options.median
             const axis = {
                 type: "category",
@@ -60,21 +69,21 @@ export default function VoteChart({ teams, options, className = "h-[clamp(260px,
                     fontWeight: 600,
                     interval: 0,
                     rotate: !horizontal && w / teams.length < 33 ? 45 : 0,
-                    formatter: (id: string) => teams.find((t) => String(t.teamId) === id)?.teamClass ?? "",
-                },
+                    formatter: (id: string) => teams.find((t) => String(t.teamId) === id)?.teamClass ?? ""
+                }
             }
             const value = {
                 type: "value",
                 minInterval: 1,
                 axisLabel: { fontSize: Math.round(size * 0.8), color: "#475569" },
-                splitLine: { show: options.grid, lineStyle: { color: "#e2e8f0" } },
+                splitLine: { show: options.grid, lineStyle: { color: "#e2e8f0" } }
             }
             const y = horizontal ? axis : value
             const radius = options.radius
             const color = options.gradient
                 ? new echarts.graphic.LinearGradient(0, horizontal ? 0 : 1, horizontal ? 1 : 0, 0, [
                       { offset: 0, color: options.from },
-                      { offset: 1, color: options.to },
+                      { offset: 1, color: options.to }
                   ])
                 : options.from
             const easing = options.animation === "none" ? "linear" : options.animation
@@ -95,16 +104,15 @@ export default function VoteChart({ teams, options, className = "h-[clamp(260px,
                     style: {
                         text: name + ": " + value.toLocaleString("ru", { maximumFractionDigits: 2 }),
                         fill: color,
-                        font: "600 13px system-ui",
-                    },
+                        font: "600 13px system-ui"
+                    }
                 })),
                 grid: {
                     left: 4,
                     right: horizontal ? size * (options.percent ? 7 : 4) : 6,
                     bottom: 5,
                     containLabel: true,
-                    top:
-                        size * (options.percent ? 3 : 2) + (stacked ? 42 : options.avg || options.median ? 22 : 0),
+                    top: size * (options.percent ? 3 : 2) + (stacked ? 42 : linePadding)
                 },
                 tooltip: {
                     confine: true,
@@ -120,7 +128,7 @@ export default function VoteChart({ teams, options, className = "h-[clamp(260px,
                             "\nГолосов: " +
                             t.votesCount
                         )
-                    },
+                    }
                 },
                 xAxis: horizontal ? value : axis,
                 yAxis: { ...y, axisLabel: { ...y.axisLabel, show: options.axis } },
@@ -140,10 +148,10 @@ export default function VoteChart({ teams, options, className = "h-[clamp(260px,
                             formatter: ({ value: v }: { value: number }) =>
                                 [
                                     options.labels ? String(v) : "",
-                                    options.percent ? (total ? Math.round((v * 100) / total) : 0) + "%" : "",
+                                    options.percent ? (total ? Math.round((v * 100) / total) : 0) + "%" : ""
                                 ]
                                     .filter(Boolean)
-                                    .join(horizontal ? " " : "\n"),
+                                    .join(horizontal ? " " : "\n")
                         },
                         itemStyle: { borderRadius: horizontal ? [0, radius, radius, 0] : [radius, radius, 0, 0] },
                         data: teams.map((t) => ({
@@ -154,8 +162,8 @@ export default function VoteChart({ teams, options, className = "h-[clamp(260px,
                                 color:
                                     options.leader && t.votesCount > 0 && t.votesCount === values.at(-1)
                                         ? "#f59e0b"
-                                        : color,
-                            },
+                                        : color
+                            }
                         })),
                         markLine: {
                             silent: true,
@@ -166,11 +174,11 @@ export default function VoteChart({ teams, options, className = "h-[clamp(260px,
                                 .map((l) => ({
                                     name: l.name,
                                     [horizontal ? "xAxis" : "yAxis"]: l.value,
-                                    lineStyle: { color: l.color, type: "dashed" },
-                                })),
-                        },
-                    },
-                ],
+                                    lineStyle: { color: l.color, type: "dashed" }
+                                }))
+                        }
+                    }
+                ]
             })
         }
         update()
@@ -181,14 +189,14 @@ export default function VoteChart({ teams, options, className = "h-[clamp(260px,
         })
         observer.observe(element)
         return () => observer.disconnect()
-    }, [teams, options, ref, horizontal])
-    useImperativeHandle(chartRef, () => ref.current!)
+    }, [teams, options, instanceRef, horizontal])
+    useImperativeHandle(chartRef, () => instanceRef.current!)
     return (
         <div
-            ref={node}
-            role="img"
-            className={"min-w-0 " + className}
-            aria-label={teams.map((t) => t.teamClass + " " + t.teamName + ": " + t.votesCount).join("; ")}
+          ref={containerRef}
+          role="img"
+          aria-label={teams.map((t) => t.teamClass + " " + t.teamName + ": " + t.votesCount).join("; ")}
+          className={cn("min-w-0", className)}
         />
     )
 }

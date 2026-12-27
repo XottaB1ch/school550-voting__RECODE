@@ -1,4 +1,5 @@
-﻿import { createContext, useContext } from "react"
+import { createContext, useContext } from "react"
+
 import type { Settings, OverviewData } from "./api"
 
 export interface AdminContext {

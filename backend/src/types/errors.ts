@@ -11,4 +11,3 @@ export type ErrorCode =
     | "INTERNAL_ERROR"
 
 export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 500
-

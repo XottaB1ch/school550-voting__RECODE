@@ -1,4 +1,4 @@
-import type { ErrorCode, ErrorStatus } from "../types/errors.js"
+import type { ErrorCode, ErrorStatus } from "../types/errors.ts"
 
 export abstract class HttpError extends Error {
     abstract readonly status: ErrorStatus
@@ -13,47 +13,63 @@ export abstract class HttpError extends Error {
 export class InvalidTeamsCountError extends HttpError {
     readonly status = 400
     readonly code = "INVALID_TEAMS_COUNT"
-    constructor() { super("Invalid number of teams selected") }
+    constructor() {
+        super("Invalid number of teams selected")
+    }
 }
 
 export class AdminAuthError extends HttpError {
     readonly status = 401
     readonly code = "INVALID_ADMIN_PASSWORD"
-    constructor() { super("Invalid admin password") }
+    constructor() {
+        super("Invalid admin password")
+    }
 }
 
 export class VoteAuthError extends HttpError {
     readonly status = 401
     readonly code = "INVALID_PASSWORD"
-    constructor() { super("Invalid password") }
+    constructor() {
+        super("Invalid password")
+    }
 }
 
 export class VotingInactiveError extends HttpError {
     readonly status = 403
     readonly code = "VOTING_INACTIVE"
-    constructor() { super("Voting is currently inactive") }
+    constructor() {
+        super("Voting is currently inactive")
+    }
 }
 
 export class StudentNotFoundError extends HttpError {
     readonly status = 404
     readonly code = "STUDENT_NOT_FOUND"
-    constructor() { super("Student not found") }
+    constructor() {
+        super("Student not found")
+    }
 }
 
 export class VoteTeamNotFoundError extends HttpError {
     readonly status = 404
     readonly code = "TEAMS_NOT_FOUND"
-    constructor() { super("One or more teams not found") }
+    constructor() {
+        super("One or more teams not found")
+    }
 }
 
 export class AlreadyVotedError extends HttpError {
     readonly status = 409
     readonly code = "ALREADY_VOTED"
-    constructor() {super("Student has already voted") }
+    constructor() {
+        super("Student has already voted")
+    }
 }
 
 export class ServerConfigError extends HttpError {
     readonly status = 500
     readonly code = "SERVER_CONFIG_ERROR"
-    constructor(message = "Server configuration error") { super(message) }
+    constructor(message = "Server configuration error") {
+        super(message)
+    }
 }

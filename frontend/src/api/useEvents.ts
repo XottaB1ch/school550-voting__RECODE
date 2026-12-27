@@ -1,4 +1,5 @@
-﻿import { useEffect, useEffectEvent, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
+
 import { BASE_URL } from "./client"
 
 export function useEvents(onChange: (event: string) => void) {
@@ -19,10 +20,12 @@ export function useEvents(onChange: (event: string) => void) {
             timer = window.setTimeout(retry, 10000)
             source.onmessage = (event) => {
                 clearTimeout(timer)
-                // A proxy can hold a dead connection open. Allow two missed heartbeats.
+                // Прокси может не сообщить о разрыве соединения. Ждём два пропущенных сигнала.
                 timer = window.setTimeout(retry, 35000)
                 setOnline(true)
-                if (event.data !== "ping") change(event.data)
+                if (event.data !== "ping") {
+                    change(event.data)
+                }
             }
             source.onerror = retry
         }

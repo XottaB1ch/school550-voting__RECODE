@@ -1,4 +1,5 @@
 import type { InferRequestType, InferResponseType } from "hono/client"
+
 import type { publicApi, adminApi } from "@/api/client"
 
 export type VotingConfig = InferResponseType<typeof publicApi.config.$get>

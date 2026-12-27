@@ -1,13 +1,19 @@
-﻿import { useAdmin } from "../shared/context"
+import { useAdmin } from "@/components/pages/Admin/shared/context"
 import { adminApi } from "@/api/client"
-import { read, timeout } from "../shared/api"
-import { Action, Panel } from "../shared/ui"
+import { read, timeout } from "@/components/pages/Admin/shared/api"
 
-export default function Configs({ openResults }: { openResults: () => void }) {
+import { Action, Panel, AdminInput, PanelTitle } from "@/components/pages/Admin/shared/ui"
+
+type ConfigsProps = {
+    openResults: () => void
+    returnToControls?: () => void
+}
+
+export default function Configs({ openResults, returnToControls }: ConfigsProps) {
     const {
         settings: { admin, voting },
         run,
-        busy,
+        busy
     } = useAdmin()
     const groups = [
         [
@@ -17,56 +23,64 @@ export default function Configs({ openResults }: { openResults: () => void }) {
                 ["life", "Срок сессии, с", admin.session.lifetimeSec, 60],
                 ["refresh", "Опрос статистики, мс", admin.intervalsMs.refresh, 1000],
                 ["logs", "Опрос журнала, мс", admin.intervalsMs.logsRefresh, 1000],
-                ["status", "Проверка статуса, мс", admin.intervalsMs.statusCheck, 1000],
-            ],
+                ["status", "Проверка статуса, мс", admin.intervalsMs.statusCheck, 1000]
+            ]
         ],
         [
             "Голосование",
             [
                 ["count", "Номеров на ученика", voting.requiredTeamsCount, 1],
                 ["first", "ID команд первого этапа", voting.teams.phase1_teams_ids.join(", ")],
-                ["second", "ID команд второго этапа", voting.teams.phase2_teams_ids.join(", ")],
-            ],
-        ],
+                ["second", "ID команд второго этапа", voting.teams.phase2_teams_ids.join(", ")]
+            ]
+        ]
     ] as const
-    return (
-        <form
-            className="grid gap-4"
-            onSubmit={(e) => {
-                e.preventDefault()
-                const data = new FormData(e.currentTarget)
-                const value = (k: string) => String(data.get(k))
-                const ids = (k: string) => value(k).split(",").map(Number)
-                const json = {
-                    admin: {
-                        session: { name: value("session"), lifetimeSec: +value("life") },
-                        intervalsMs: {
-                            refresh: +value("refresh"),
-                            logsRefresh: +value("logs"),
-                            statusCheck: +value("status"),
-                        },
-                    },
-                    voting: {
-                        requiredTeamsCount: +value("count"),
-                        teams: { phase1_teams_ids: ids("first"), phase2_teams_ids: ids("second") },
-                    },
+
+    async function onSubmitConfig(e: React.SubmitEvent<HTMLFormElement>) {
+        e.preventDefault()
+        const data = new FormData(e.currentTarget)
+        function value(k: string) {
+            return String(data.get(k))
+        }
+        function ids(k: string) {
+            return value(k).split(",").map(Number)
+        }
+        const json = {
+            admin: {
+                session: { name: value("session"), lifetimeSec: +value("life") },
+                intervalsMs: {
+                    refresh: +value("refresh"),
+                    logsRefresh: +value("logs"),
+                    statusCheck: +value("status")
                 }
-                void run(() => read(adminApi.config.$post({ json }, timeout())), "Настройки сохранены")
-            }}
-        >
+            },
+            voting: {
+                requiredTeamsCount: +value("count"),
+                teams: { phase1_teams_ids: ids("first"), phase2_teams_ids: ids("second") }
+            }
+        }
+        const saved = await run(() => read(adminApi.config.$post({ json }, timeout())), "Настройки сохранены")
+        if (saved) {
+            returnToControls?.()
+        }
+    }
+
+    return (
+        <form className="grid gap-4" onSubmit={onSubmitConfig}>
             {groups.map(([title, fields]) => (
                 <Panel key={title}>
-                    <h2>{title}</h2>
+                    <PanelTitle>{title}</PanelTitle>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
                         {fields.map(([name, label, value, min]) => (
                             <label key={name} className="grid gap-2 text-sm">
                                 {label}
-                                <input
-                                    required
-                                    name={name}
-                                    type={min ? "number" : "text"}
-                                    min={min}
-                                    defaultValue={value}
+                                <AdminInput
+                                  name={name}
+                                  type={min ? "number" : "text"}
+                                  defaultValue={value}
+                                  min={min}
+                                  autoFocus={!!returnToControls && name === "count"}
+                                  required
                                 />
                             </label>
                         ))}
@@ -74,14 +88,24 @@ export default function Configs({ openResults }: { openResults: () => void }) {
                 </Panel>
             ))}
             <Panel className="flex flex-wrap items-center justify-between gap-2">
-                <h2>Результаты</h2>
+                <PanelTitle>Результаты</PanelTitle>
                 <Action onClick={openResults}>Перейти к настройкам →</Action>
             </Panel>
             <div className="flex flex-wrap gap-2">
-                <Action tone="primary" type="submit" disabled={busy}>
+                <Action
+                  type="submit"
+                  tone="primary"
+                  disabled={busy}
+                >
                     Сохранить настройки
                 </Action>
-                <Action type="reset">Отменить изменения</Action>
+                {returnToControls ? (
+                    <Action disabled={busy} onClick={returnToControls}>
+                        Назад без сохранения
+                    </Action>
+                ) : (
+                    <Action type="reset">Отменить изменения</Action>
+                )}
             </div>
         </form>
     )
