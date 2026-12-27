@@ -539,4 +539,4 @@ npm --prefix frontend run build
 
 Готовый сайт находится в `frontend/dist/`. Сборка обращается к `https://api.school550-voting.ru`. Фронтенд публикуется отдельно от API.
 
-[Стиль написания кода](CODE_STYLE.md) · [Лицензия MIT](LICENSE)
+[Стиль написания кода](CODE_STYLE.md) · [Лицензия MIT](LICENSE) · Average AI Usage ≈30,16%
