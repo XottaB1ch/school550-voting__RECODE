@@ -2,7 +2,7 @@ import { useRef, useState } from "react"
 
 import { cn } from "cn"
 import type { ECharts } from "echarts/core"
-import { UserRound, CircleCheck, Users, Clock, Maximize } from "lucide-react"
+import { UserRound, CircleCheck, Users, Clock, Maximize, Minimize } from "lucide-react"
 
 import { useAdmin } from "@/components/pages/Admin/shared/context"
 
@@ -29,6 +29,7 @@ type OverviewProps = {
 }
 
 export default function Overview({ auto, setAuto, refresh, fetching, updated }: OverviewProps) {
+    const [isFullScreen, setIsFullScreen] = useState<boolean>(false)
     const {
         overview: { total, voted, teams },
         settings
@@ -86,6 +87,7 @@ export default function Overview({ auto, setAuto, refresh, fetching, updated }: 
     }
 
     function onClickFullscreen() {
+        document.fullscreenElement ? setIsFullScreen(false) : setIsFullScreen(true)
         return document.fullscreenElement ? document.exitFullscreen() : areaRef.current?.requestFullscreen()
     }
 
@@ -132,8 +134,8 @@ export default function Overview({ auto, setAuto, refresh, fetching, updated }: 
                     <div className="flex flex-wrap gap-2 border-t pt-4">
                         <Refresh refresh={refresh} busy={fetching} />
                         <Action onClick={onClickFullscreen}>
-                            <Maximize />
-                            На весь экран
+                            {isFullScreen ? <Minimize /> : <Maximize />}
+                            {isFullScreen ? "Свернуть" : "На весь экран"}
                         </Action>
                         <Action
                           disabled={!list.length}
